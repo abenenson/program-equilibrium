@@ -4,25 +4,25 @@
 
 **How costly a contribution can reciprocal simulation sustain?**
 
-Each player installs a program. Before it acts, a program may call the program of a neighbor on a fixed call graph and see the action that program returns. Reciprocity is then easy to write: with probability $1-p$ contribute, and with probability $p$ call your successor and copy its answer. A player who switches to defection passes that defection back along every chain of copied answers that reaches it, and those players stop contributing too. Under this policy a chain of calls reaches depth $k$ with probability $p^k$, so every honest chain stops almost surely. The same call budget $0<p<1$ makes it less likely that a defection travels farther along the cycle.
+Each player installs a program. Before it acts, a program may call the program of a neighbor on a fixed call graph and see the action that program returns. Reciprocity is then easy to write: with probability 1 − p contribute, and with probability p call your successor and copy its answer. A player who switches to defection passes that defection back along every chain of copied answers that reaches it, and those players stop contributing too. Under this policy a chain of calls reaches depth k with probability pᵏ, so every honest chain stops almost surely. The same call budget 0 < p < 1 makes it less likely that a defection travels farther along the cycle.
 
 This repository determines exactly how much cooperation that reciprocity can sustain. The equilibrium bounds allow every unilateral program replacement, including one that calls anyone, calls repeatedly or never halts. Lean verifies every numbered result in the paper.
 
-> **Theorem.** Let $n\ge2$ players each pay $c$ to contribute, giving $b>0$ to every other player, with call budget $p$. Full cooperation is a program equilibrium only if $c/b\le T_n(p)=p+p^2+\cdots+p^{n-1}$. This bound is attained exactly when the call graph has a directed Hamiltonian cycle, and at $c/b=T_n(p)$ every sustaining one-call policy copies around such a cycle. Adaptive programs that call only along the graph, with at most $p$ expected direct calls per honest invocation in all-honest play, do no better.
+> **Theorem.** Let n ≥ 2 players each pay c to contribute, giving b > 0 to every other player, with call budget p. Full cooperation is a program equilibrium only if c/b ≤ Tₙ(p) = p + p² + ⋯ + pⁿ⁻¹. This bound is attained exactly when the call graph has a directed Hamiltonian cycle, and at c/b = Tₙ(p) every sustaining one-call policy copies around such a cycle. Adaptive programs that call only along the graph, with at most p expected direct calls per honest invocation in all-honest play, do no better.
 
 [Lean: price bound and equality](ProgramEquilibrium/Extremal.lean#L28) · [Cycle attainment](ProgramEquilibrium/CopyCycle.lean#L117) · [Adaptive transfer](ProgramEquilibrium/AdaptiveCurvature.lean#L16)
 
 ![Three four-player call networks: a directed 4-cycle sustaining 7/8, the complete graph with uniform routing sustaining 3/4, and the best graph without a spanning cycle sustaining between 0.58660 and 0.58661](paper/routings.png)
 
-**Figure.** Four players at $p=1/2$. Copying around a cycle sustains $c/b=7/8$. Calling a uniformly random peer sustains only $3/4$. On the best four-player graph without a spanning cycle (`2fd` in the four-player table below), the optimal routing sustains between $0.58660$ and $0.58661$.
+**Figure.** Four players at p = 1/2. Copying around a cycle sustains c/b = 7/8. Calling a uniformly random peer sustains only 3/4. On the best four-player graph without a spanning cycle (`2fd` in the four-player table below), the optimal routing sustains between 0.58660 and 0.58661.
 
 The library goes well beyond the additive game.
 
 - **Every monotone public good.** For any benefit that rises with the number of contributors, with independent root runs, a copy policy attains the exact best price on each graph. Concave and convex benefits have closed-form universal prices, which a spanning copy cycle attains.
-- **When cycles lose.** For a benefit with mixed returns to scale, splitting calls between two peers can beat every spanning cycle, even with identical benefits and equal budgets. The paper's witness has four players at $p=1/10$.
-- **How far below.** On a graph without a Hamiltonian cycle, the additive price falls below the universal price by at least an explicit amount that depends on its longest cycle. The shortfall can still be exponentially small. As the budget tends to zero, the additive price divided by the budget tends to an explicit cut ratio. As the budget tends to one, the additive price tends to $n-1$ exactly on strongly connected graphs.
-- **Testing an equilibrium.** For a fully cooperating profile within the call budget, Nash reduces to deterring one family of replacements: defect immediately with probability $q$ and otherwise contribute, at every rate $q$. At the universal additive price, one interior rate per player suffices.
-- **Small cases.** The best three-player price without a Hamiltonian cycle has a closed form, and a kernel-checked census at $p=1/2$ covers all 4,096 labelled loopless four-player graphs.
+- **When cycles lose.** For a benefit with mixed returns to scale, splitting calls between two peers can beat every spanning cycle, even with identical benefits and equal budgets. The paper's witness has four players at p = 1/10.
+- **How far below.** On a graph without a Hamiltonian cycle, the additive price falls below the universal price by at least an explicit amount that depends on its longest cycle. The shortfall can still be exponentially small. As the budget tends to zero, the additive price divided by the budget tends to an explicit cut ratio. As the budget tends to one, the additive price tends to n − 1 exactly on strongly connected graphs.
+- **Testing an equilibrium.** For a fully cooperating profile within the call budget, Nash reduces to deterring one family of replacements: defect immediately with probability q and otherwise contribute, at every rate q. At the universal additive price, one interior rate per player suffices.
+- **Small cases.** The best three-player price without a Hamiltonian cycle has a closed form, and a kernel-checked census at p = 1/2 covers all 4,096 labelled loopless four-player graphs.
 
 ## Paper
 
