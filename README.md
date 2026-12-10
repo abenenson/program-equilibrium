@@ -185,6 +185,10 @@ import ProgramEquilibrium.Examples
 | What fixes the curvature and zero-price cases? | [adaptive_zero_on_every_graph_iff and adaptive_quorum_price](ProgramEquilibrium/AdaptiveCurvature.lean#L105) · [submodular_price](ProgramEquilibrium/PivotalBenefit.lean) · [adaptive_spoilage_gap_of_deficit](ProgramEquilibrium/Spoilage.lean) |
 | Where are the certificates and the bundled statement? | [FourCensus.adaptive_cost_le](ProgramEquilibrium/FourPriceBound.lean) · [call_network_theorem](ProgramEquilibrium/Extremal.lean#L90) · [Full audit](Verify.lean) |
 
+## Related library
+
+[policy-identification](https://github.com/abenenson/policy-identification) builds on this library's stack interpreter. It asks how many passive simulation runs it takes to identify a copy network, and with it whether a policy change pays. With independent fair signs, four runs per episode with three at one player are necessary and sufficient for three or more players.
+
 ## Related work
 
 The two-player copy policy is Oesterheld's $\epsilon$-grounded FairBot with
