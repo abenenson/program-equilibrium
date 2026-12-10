@@ -1,5 +1,7 @@
 # Program equilibrium on call networks
 
+[![Lean CI](https://github.com/abenenson/program-equilibrium/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/abenenson/program-equilibrium/actions/workflows/lean.yml) [![Release](https://img.shields.io/github/v/release/abenenson/program-equilibrium)](https://github.com/abenenson/program-equilibrium/releases/latest)
+
 **How costly a contribution can reciprocal simulation sustain?**
 
 Each player installs a program. Before it acts, a program may call the program of a neighbor on a fixed call graph and see the action that program returns. Reciprocity is then easy to write: with probability $1-p$ contribute, and with probability $p$ call your successor and copy its answer. A player who switches to defection passes that defection back along every chain of copied answers that reaches it, and those players stop contributing too. Under this policy a chain of calls reaches depth $k$ with probability $p^k$, so every honest chain stops almost surely. The same call budget $0<p<1$ makes it less likely that a defection travels farther along the cycle.
@@ -12,7 +14,7 @@ This repository determines exactly how much cooperation that reciprocity can sus
 
 ![Three four-player call networks: a directed 4-cycle sustaining 7/8, the complete graph with uniform routing sustaining 3/4, and the best graph without a spanning cycle sustaining between 0.58660 and 0.58661](paper/routings.png)
 
-*Four players at $p=1/2$. Copying around a cycle sustains $c/b=7/8$. Calling a uniformly random peer sustains only $3/4$. On the best four-player graph without a spanning cycle, the optimal routing sustains between $0.58660$ and $0.58661$.*
+**Figure.** Four players at $p=1/2$. Copying around a cycle sustains $c/b=7/8$. Calling a uniformly random peer sustains only $3/4$. On the best four-player graph without a spanning cycle (`2fd` in the four-player table below), the optimal routing sustains between $0.58660$ and $0.58661$.
 
 The library goes well beyond the additive game.
 
@@ -49,7 +51,7 @@ bash scripts/check.sh
 
 The script builds with warnings fatal, checks the axioms of 169 declarations, matches their names against Table 2, and independently reruns the rational certificate scripts. [Check script](scripts/check.sh) · [Counted declarations](Verify.lean)
 
-To use the library from another Lean project at release, add this dependency to its `lakefile.toml`. The `v1.0.0` tag is created at publication.
+To use the library from another Lean project, add this dependency to its `lakefile.toml`.
 
 ~~~toml
 [[require]]
