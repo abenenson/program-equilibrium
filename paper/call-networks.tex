@@ -1,0 +1,2021 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,hmargin=1.08in,vmargin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,longtable}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Program equilibrium on call networks},pdfauthor={Adam Benenson}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\T}{T_n(p)}
+\newcommand{\D}{\mathrm D}
+\newcommand{\C}{\mathrm C}
+\title{Program equilibrium on call networks}
+\author{Adam Benenson}
+\date{}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+How costly a contribution can reciprocal simulation sustain? On a fixed call
+graph of \(n\ge2\) players, for every monotone benefit from the number of contributors, adaptive
+programs with expected direct-call budget \(0<p<1\) in all-honest play attain exactly the prices of
+one-call copy policies. Calls are fresh and return one action bit, without
+source or stack inspection. With additive benefits the sharp universal price is
+\(c/b=\sum_{d=1}^{n-1}p^d\); precisely the spanning copy cycles attain it among
+one-call policies. The longest directed cycle gives a lower bound on the shortfall on other graphs.
+Spanning cycles remain optimal for discretely concave and convex benefits. With
+mixed curvature, even identical benefits and equal budgets can favor split routing.
+Lean verifies every numbered result and the examples listed in Appendix~\ref{app:audit}.
+At half budget the census bounds the price on every loopless non-Hamiltonian four-player graph.
+\end{abstract}
+
+\section{The price of full cooperation}\label{sec:price}
+
+Replacing a program changes what its owner does and what other players learn by
+simulating it \cite{tennenholtz,oesterheld,cooper}. Consider \(n\ge2\) players.
+Withholding one's contribution saves \(c\), but each other contribution lost
+as a result costs the defector \(b>0\). The parameter \(0<p<1\) measures access
+to information: an honest invocation can make at most \(p\) direct calls on
+average in all-honest play. An edge of \(G\) permits a call. Local computation is
+free, and an off-path reply may trigger further calls.
+
+Even with adaptive callers a one-call copy policy attains the best price on each
+graph. Let \(A\) be the all-honest matrix of expected direct calls. If a replacement
+at \(i\) lowers its own contribution probability by \(s\), it lowers that of any
+root \(x\) by at most \(sH^A_{xi}\), where \(H^A_{xi}\) is its first-hit probability.
+Copying on \(A\) attains these losses against immediate defection at rate \(s\)
+(Theorem~\ref{th:transfer}). Constant defection gives the necessary additive bound;
+the return law gives sufficiency even against callbacks and divergence. Thus any
+class of replacements in this interface that contains constant defection gives the
+same optimal additive price. The individual equilibria can depend on the class.
+
+The network criterion changes with the budget. As \(p\downarrow0\), the price
+divided by \(p\) tends to the smallest ratio of distinct eligible callers to targets
+over nonempty target sets, using non-self arcs. At fixed \(0<p<1\), attaining the
+universal price requires Hamiltonicity. As \(p\uparrow1\), the price approaches
+\(n-1\) exactly on strongly connected graphs (Proposition~\ref{prop:patient}).
+
+A one-call policy draws a fresh plan independently at each invocation. It stops
+with an action or queries one allowed neighbor and returns a function of the answer.
+A profile \emph{sustains} cooperation if it meets the budget, every player's root
+invocation eventually contributes almost surely, and no unilateral program
+replacement increases expected payoff (weak Nash equilibrium). Programs are
+mathematical probability kernels, including in the attainment claims at real budgets.
+
+\begin{theorem}[Sharp cooperation threshold]\label{th:main}
+Write \(\T=\sum_{k=1}^{n-1}p^k\).
+Every sustaining one-call profile satisfies \(c/b\le\T\).
+At \(c/b=\T\), a profile sustains cooperation if and only if there is a directed Hamiltonian
+cycle \(\sigma\) of \(G\) on which every vertex \(x\) has precisely the following distribution:
+\[
+  \begin{cases}
+     \text{stop and contribute},&\text{with probability }1-p,\\
+     \text{call \(\sigma(x)\) and copy the returned action},&\text{with probability }p .
+  \end{cases}
+\]
+This cycle profile sustains cooperation for every \(c/b\le\T\).
+If \(G\) has no directed Hamiltonian cycle, Proposition~\ref{prop:gap} gives
+\(c/b\le\T-\Delta_{n,L}(p)\) with \(\Delta_{n,L}(p)=\min_{1\le k\le L} k(p^k-p^n)/n>0\),
+where \(1\le L<n\) bounds the longest directed cycle.
+\end{theorem}
+
+There may be several cycles on the same graph. The equality statement identifies the local
+probability distribution at every player once the cycle is chosen. In particular, independently
+randomizing between successors belonging to different cycles cannot sustain the critical price.
+A public lottery that chooses a cycle once and announces it to every invocation would give
+the programs information outside this model. Cooper, Oesterheld and Conitzer study program
+equilibria with shared randomness \cite[Section 3]{cooper}.
+
+For two players the stage game is the donation form of the prisoner's dilemma when
+\(0<c<b\). The two-player copy policy is Oesterheld's \(\epsilon\)GroundedFairBot
+with \(p=1-\epsilon\). Oesterheld gives the condition \(\epsilon<1/2\) for his
+payoffs \cite{oesterheld}. In donation-game units, if one program always defects and
+the other uses the copy policy, the latter sees the defection with probability \(p\).
+The defector gains \(c-bp\), giving \(c/b\le p\) including equality.
+Cooper, Oesterheld and Conitzer \cite[Appendix B]{cooper}
+give two three-player policies. For uniform choice of a peer they derive
+\(\epsilon\le1/3\) in their game. They also describe the directed cycle without deriving
+its threshold or comparing the two prices. With uniform routing the hit probability solves
+\(h=p(1+h)/2\) at each of the other roots, so their combined exposure is \(2p/(2-p)\).
+The cycle instead has one root at each distance one and two, giving exposure \(p+p^2\).
+In their payoff units \(c/b=1\): the cycle requires \(p\ge(\sqrt5-1)/2\),
+whereas uniform choice requires \(p\ge2/3\).
+
+Figure~\ref{fig:networks} shows what changes when four players vary their routing
+or face a graph with no spanning cycle.
+
+\begin{figure}[htbp]
+\centering\small
+\newcommand{\vertex}[3]{\put(#1,#2){\circle{13}}\put(#1,#2){\makebox(0,0){#3}}}
+\newcommand{\networknodes}{\vertex{32}{70}{0}\vertex{84}{70}{1}%
+  \vertex{84}{18}{2}\vertex{32}{18}{3}}
+\begin{minipage}{.32\linewidth}\centering
+\textbf{Cycle routing}\\
+\begin{picture}(116,84)
+\networknodes
+\put(39,70){\vector(1,0){38}}
+\put(84,63){\vector(0,-1){38}}
+\put(77,18){\vector(-1,0){38}}
+\put(32,25){\vector(0,1){38}}
+\end{picture}\\
+\(7/8=0.875\)
+\end{minipage}\hfill
+\begin{minipage}{.32\linewidth}\centering
+\textbf{Uniform routing}\\
+\begin{picture}(116,84)
+\networknodes
+\put(39,70){\vector(1,0){38}}
+\put(37,65){\vector(1,-1){42}}
+\put(32,63){\vector(0,-1){38}}
+\put(77,70){\vector(-1,0){38}}
+\put(84,63){\vector(0,-1){38}}
+\put(79,65){\vector(-1,-1){42}}
+\put(79,23){\vector(-1,1){42}}
+\put(84,25){\vector(0,1){38}}
+\put(77,18){\vector(-1,0){38}}
+\put(32,25){\vector(0,1){38}}
+\put(37,23){\vector(1,1){42}}
+\put(39,18){\vector(1,0){38}}
+\end{picture}\\
+\(3/4=0.75\)
+\end{minipage}\hfill
+\begin{minipage}{.32\linewidth}\centering
+\textbf{Optimized over \texttt{2fd}}\\
+\begin{picture}(116,84)
+\networknodes
+\put(39,70){\vector(1,0){38}}
+\put(32,63){\vector(0,-1){38}}
+\put(77,70){\vector(-1,0){38}}
+\put(84,63){\vector(0,-1){38}}
+\put(79,65){\vector(-1,-1){42}}
+\put(79,23){\vector(-1,1){42}}
+\put(84,25){\vector(0,1){38}}
+\put(32,25){\vector(0,1){38}}
+\end{picture}\\
+\([0.58660,0.58661]\)
+\end{minipage}
+\caption{Additive prices for four players at \(p=1/2\). Left and center fix the
+copy routing. On the cycle the hits sum to \(1/2+1/4+1/8\); under uniform choice
+each of the three hits solves \(h=(1+2h)/6\).
+In the center and right panels, each double arrow permits calls in both directions.
+The interval on the right bounds the optimum over all routings (Table~\ref{tab:gaps}).}\label{fig:networks}
+\end{figure}
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item The return law reduces additive incentives to first hits. Their total gives
+the sharp price and identifies every one-call policy at equality as a spanning copy cycle. On graphs
+without a spanning cycle, the length of the longest directed cycle gives an explicit
+lower bound on the price deficit (Proposition~\ref{prop:gap}).
+\item For every monotone count benefit, a copy policy on the all-honest expected
+call matrix sustains every price sustained by the original adaptive programs.
+Theorem~\ref{th:all-prices} gives the attained graph price by optimizing over
+routings and defection rates. Testing all Bernoulli rates suffices for Nash;
+at the universal additive price, one chosen interior rate per player suffices.
+\item Using time reversal \cite{levinperes}, we find one target satisfying all
+column prefix bounds. For discretely concave and convex benefits, the additive
+and column bounds give the universal prices and, when the last increment is positive,
+identify the routing at equality. Unanimity and independent spoilage
+are special cases (Theorem~\ref{th:symmetric}, Corollary~\ref{th:unanimity}).
+\item With mixed curvature, any prescribed interior rate can be uniquely binding,
+and split routing can beat every spanning cycle even with identical benefits and
+equal budgets (Proposition~\ref{prop:mixed}). In the four-player additive game
+at \(p=1/2\), the largest non-Hamiltonian price lies between \(0.58660\) and
+\(0.58661\) (Table~\ref{tab:gaps}).
+\end{itemize}
+
+\subsection{Relation to earlier work}
+
+Howard \cite{howard} studied cooperation by players who choose conditional
+strategies in the prisoner's dilemma. Tennenholtz \cite{tennenholtz} formulated equilibrium in program games where a program
+can reason about other submitted code. Van der Hoek, Witteveen and Wooldridge
+\cite{programreason} give a logical semantics for reasoning about program behavior.
+Here a fresh invocation exposes only its returned action. Oesterheld's grounded simulation construction
+\cite{oesterheld} introduced a probabilistic base case for recursive simulation.
+Cooper, Oesterheld and Conitzer \cite{cooper} treat substantially richer simulation
+strategies and examine both shared and uncorrelated randomness. Their Appendix B provides
+the immediate three-player precedent. In Appendix H their Theorem 12 gives a necessary
+payoff inequality in terms of sequences of time steps and punishment strategies.
+Here a fixed graph and a per-invocation call constraint yield a different necessary
+condition, together with a characterization of every one-call policy attaining its boundary.
+DiGiovanni and Clifton \cite{disclosure} use conditional commitments to disclose private
+information. Kovařík, Oesterheld and Conitzer study a player's option to pay to simulate
+another player's strategy \cite{simulate} and, in later work, strategic uncertainty
+about being simulated under recursive joint simulation \cite{joint}.
+
+Kalai et al.\ \cite{commit} permit commitments conditional on other commitments.
+Block and Levine \cite{block} study signals about codes of conduct and subsequent
+communication. Here the only signal is one returned action bit per call.
+Fortnow \cite{fortnow} discounts payoffs by computation time and assigns zero
+payoff to a player whose program never halts. Halpern and Pass \cite{costly}
+include computational complexity in utility. Our budget is an exogenous
+constraint on honest calls; divergence removes a contribution, and the player's
+benefit from other contributions is still counted.
+
+In the network public-goods model of Bramoullé and Kranton \cite{bramoulle}, the
+network determines who benefits from a contribution. Here a contribution benefits
+every other player, and directed edges determine access to simulations.
+Elliott and Golub \cite{elliott} use a network of marginal externalities to
+characterize efficient outcomes. Kandori \cite{kandori} explains how a deviation
+against one partner can trigger sanctions by others through community enforcement.
+The closer quantitative monitoring analogue is Wolitzky's
+effective contagiousness \cite{wolitzky}, a discounted count of who learns of
+a deviation across periods. Our exposure instead counts fresh invocations
+affected by replacing a single program in a one-shot game.
+
+Filar and Krass \cite{filarkrass} embed the Hamiltonian cycle problem in
+perturbed controlled Markov chains. Borkar, Ejov, Filar and Nguyen
+\cite{hamiltonianbook} develop this approach systematically.
+Feinberg \cite{feinberg} formulated Hamiltonian cycles using constrained discounted
+Markov decision processes. Eshragh, Filar, Kalinowski and Mohammadian \cite{occup}
+study the resulting extreme-point structure in subsets of discounted occupation measures.
+Litvak and Ejov \cite{litvak} show that Hamiltonian cycles minimize the trace of the
+fundamental matrix of a stochastic chain. Borkar, Ejov and Filar \cite{borkar} study a Hamiltonicity gap for
+doubly stochastic policies using a perturbed fundamental matrix. Our incentive constraint
+singles out first-hit probabilities before killing, excluding the deviator's own root. Both the objective and the way it enters the payoff are specific to the present game.
+
+Bárász et al.\ \cite{modal} use provability logic to make cooperation conditional on
+what can be proved about an opponent's code. Critch \cite{bounded} studies cooperation
+with bounded proof search. Critch, Dennis and Russell \cite{institutions} study the consequences of
+letting institutions inspect one another's operating procedures. Duclaux et al.\
+formalize proof-based open-source games in Lean \cite{icml} and analyze transparency and collusion in a later paper \cite{duclaux}. Jiao \cite{jiao} mechanizes multiplayer public-good policies in which
+a prover must certify a quorum of contributing neighbors. The graph controls fault
+resilience and coalition stability there. Glass \cite{glass} studies mutual transparency
+of natural-language strategy documents in a dictator game. Each framework makes a
+different choice about the information a strategy receives. The interface here exchanges
+only a returned action, with no public prover or source-code input.
+
+\section{Invocations, returns, and replacement}\label{sec:machine}
+
+\subsection{What a program observes}
+
+Each installed program is a mathematical probability kernel from a private natural-number
+state to instructions.
+State zero is the entry point. A state can encode any finite local history.
+At a step the program samples one of the following instructions.
+\begin{enumerate}
+\item Return one of the two actions \(\C,\D\).
+\item Continue locally in a specified private state.
+\item Call a specified player \(j\), saving a continuation \(k:\{\C,\D\}\to\mathbb N\).
+After \(j\) returns \(a\), resume in state \(k(a)\).
+\end{enumerate}
+The interpreter stores the caller and continuation on a stack, then enters the callee at zero.
+Only the private state is an input to the running program. The caller's identity, current
+stack depth, and the number of steps left in a finite observation belong to the interpreter.
+There is no common seed or mutable state shared between invocations. A continuation can keep
+its own invocation's previous replies. A new invocation, including a recursive invocation of the
+same program, gets fresh randomness and its own initial state.
+Cooper, Oesterheld and Conitzer also arrange that simulated programs cannot tell they
+are being simulated \cite[Section 3]{cooper}.
+
+An honest plan draw can correlate its choice of neighbor with its response to each possible
+answer. One can implement such a plan in the machine by drawing its instruction at entry,
+then returning either \(\C\) or \(\D\) from the saved state. The budget limits the probability
+of issuing this one call per invocation. Even with that restriction an honest chain can
+be arbitrarily deep. Its probability of extending at least \(k\) levels is at most \(p^k\).
+In particular the all-honest chain returns almost surely.
+Naively simulating several opponents at every non-grounded invocation can instead
+produce an infinite call tree with positive probability \cite[Appendix A]{cooper}.
+
+For a replacement at \(i\) we change the installed kernel for \(i\) everywhere, including
+when \(i\) is called again by a different player. The replacement can call any of the \(n\)
+players, including itself, in any adaptive sequence. It can also compute indefinitely
+without making a call. Programs always interact by the interface just described. For
+example, a putative strategy that defects at a root and cooperates inside every simulation
+would gain \(c\) on the copy cycle. A program would need an extra input to implement that
+test. An entry state remembered in one caller's frame is inaccessible at the next entry.
+
+Each player's realized action comes from a separate independent root run of the same
+installed profile. An invocation below a root affects the action of its caller. Only root
+contributions enter utility. If a root never returns, its contribution indicator is zero.
+Consequently the payoff comparison remains defined even for positive probability of
+divergence. Writing \(\rho^P_x(a)\) for the eventual probability of returning \(a\) at root
+\(x\) under profile \(P\), the expected payoff to \(i\) is
+\begin{equation}\label{eq:payoff}
+ u_i(P)= b\sum_{x\ne i}\rho^P_x(\C)-c\,\rho^P_i(\C).
+\end{equation}
+This additive representation uses only the marginal laws, as in the additive-utility
+case of Cooper, Oesterheld and Conitzer \cite[Corollary 3]{cooper}.
+
+More generally, fix for each beneficiary a list of distinct \emph{voters} of
+common length \(m\). If \(j\) voters contribute, the benefit is \(bf(j)\), with
+\(f\) nondecreasing. Usually these voters are the other \(m=n-1\) players.
+Writing \(z_d\) for their missing contribution probabilities, the normalized loss is
+\[
+ \mathcal D_f(z)=f(m)-\mathbb E f\bigl(m-\textstyle\sum_d X_d\bigr),
+ \qquad X_d\ \text{independent Bernoulli}(z_d).
+\]
+Equation~\eqref{eq:payoff} is the case \(f(j)=j\).
+The count payoff uses this independent-coordinate expectation by definition.
+For unanimity, the product formula also follows by taking a common finite
+horizon for all roots and then letting it increase to infinity.
+
+\subsection{The return law from finite prefixes}
+
+For precise semantics a configuration is either a completed root with its action, or a triple
+of running player, state and stack. Completed configurations are absorbing. Sample a finite
+prefix by extending the current configuration by one fresh transition at a time. If \(P\)
+is installed, let \(\rho_t(z,a)\) be the probability of the absorbing configuration \(a\)
+at time \(t\) starting from \(z\). Absorption makes this nondecreasing in \(t\). Define
+\[
+ \rho(z,a)=\sup_{t\ge0}\rho_t(z,a).
+\]
+At each common horizon the two return events are disjoint.
+Monotone convergence of their two masses gives \(\rho(z,\C)+\rho(z,\D)\le1\).
+The missing mass is the probability of divergence. This construction fixes the meaning
+of recursive calls. Recursive Markov chains already identify return probabilities
+as least nonnegative solutions \cite{recursive}. Here each component has countably
+many private states, and replacing a player changes that component in both actual
+and simulated invocations.
+
+\begin{lemma}[Return and continuation]\label{lem:return}
+For every installed profile, the first return from a fresh invocation on an arbitrary
+suspended stack has the same two action masses as a standalone root of the same program.
+If a continuation started on answer \(a\) has eventual output-\(\xi\) probability \(K(a,\xi)\),
+the composed invocation has output-\(\xi\) probability
+\(\sum_{a\in\{\C,\D\}}\rho(a)K(a,\xi)\), where \(\rho(a)\) is the standalone return mass.
+\end{lemma}
+
+\begin{proof}
+Fix an outer stack \(s\). Mark the invocation that starts above it and intercept its return
+immediately before control passes back to \(s\). Couple a standalone prefix to the marked
+prefix by appending \(s\) beneath every live stack. Both sides sample the same instruction
+at the same private state. A local instruction preserves the relation. A call pushes the
+same new frame and starts at zero on both sides. A return from an internal frame pops the
+same continuation. At a return from the marked entry, both observed configurations become
+absorbing with the same bit. Induction on prefix length gives equality of stopped return
+probabilities at every horizon. Taking their suprema proves the first assertion.
+
+For the second assertion, partition finite returns by the time and bit of the marked
+return. Conditional on that prefix the saved continuation resumes in exactly its specified
+state with fresh future draws. Increasing the two finite horizons for the marked run and
+the continuation accounts for every finite composed return. Nonnegative summation then
+gives the stated product and sum. A marked run that never returns supplies no term.
+Equivalently, in the formal proof the expected nonnegative reward \(K(a,\xi)\) at first
+return is the least nonnegative solution of the first-step equations with those boundary
+rewards. Grafting the outer stack gives the same solution, by induction over finite prefixes
+in each direction.
+\end{proof}
+
+This argument applies even when the continuation re-enters the replacement. It does not
+postulate independence between an outer action and a nested reply. It identifies the
+conditional law at a fresh entry and then delivers the actual returned bit to the caller.
+Treating the callee as always returning one of two bits would discard precisely the runs
+that matter for the divergence part of the incentive constraint.
+
+\subsection{Two first-hit matrices}
+
+Fix a one-call profile \(P\). Let \(Q_{xj}\) be the probability that \(x\)'s plan calls
+\(j\). The matrix has nonnegative entries supported on \(G\) and row sums at most \(p\).
+In the corresponding killed walk, at \(x\) the process moves to \(j\) with probability \(Q_{xj}\)
+and stops with the remaining probability. For any such matrix \(A\), let \(H^A_{xi}\)
+be the probability that a walk from \(x\) visits \(i\) before stopping, counting its
+starting vertex. For fixed \(i\) the column is determined by
+\begin{equation}\label{eq:hit}
+ H^A_{ii}=1,\qquad H^A_{xi}=\sum_j A_{xj}H^A_{ji}\quad(x\ne i).
+\end{equation}
+Updating the right side, with the coordinate at \(i\) set to one, contracts the sup norm
+by a factor of at most \(p\). Iteration from zero gives finite-horizon visit probabilities, whose
+limit is the unique solution. The same iteration proves entrywise monotonicity in \(A\).
+Define the \emph{exposure} of \(i\) by
+\[
+ e_i(A)=\sum_{x\ne i}H^A_{xi}.
+\]
+In game terms this counts the expected number of \emph{other} roots whose walk visits \(i\).
+Repeated visits from a single root do not increase this count.
+
+A second matrix distinguishes the transmitted reply from the mere occurrence of a call.
+Let \(R_{xj}\) be the probability of a plan that calls \(j\) and would reply \(\D\) to
+\(\D\). Thus \(0\le R\le Q\). Under full cooperation, a positive-probability stopping
+plan must contribute, and a positive-probability calling plan must return \(\C\) on
+\(\C\). Indeed, in the original profile every possible callee contributes almost surely
+by the return law. A violating plan would give its own root positive defection probability.
+It follows that on the support of the policy a call counted by \(R\) copies both actions.
+Other calls always return \(\C\) if they receive an answer. Those callers can still wait
+forever. This is why the matrix that propagates divergence is \(Q\).
+
+Replace \(i\) by a program \(d\), and write \(q_x=\rho_x(\D)\) and
+\(r_x=1-\rho_x(\D)-\rho_x(\C)\) in the replaced profile. Use \(q=q_i\) and \(r=r_i\) at the
+deviator. The following identities involve probabilities of complete executions of \(d\).
+They hold whatever code generated those probabilities.
+
+\begin{proposition}[Propagation to other roots]\label{prop:prop}
+For every \(x\), \(r_x=H^Q_{xi}r\). If the original profile fully cooperates, then also
+\(q_x=H^R_{xi}q\). In particular all roots terminate almost surely after replacement if
+and only if the deviator's root does.
+\end{proposition}
+
+\begin{proof}
+For \(x\ne i\), condition on its first plan. Stopping terminates. Calling \(j\) with a
+saved Boolean response diverges exactly when the callee diverges. By
+Lemma~\ref{lem:return} this gives \(r_x=\sum_j Q_{xj}r_j\). Under full cooperation,
+a defection at \(x\) must come from a call returning \(\D\) to a plan counted by \(R\).
+The same conditioning gives \(q_x=\sum_j R_{xj}q_j\). Set the boundary coordinate at \(i\)
+to its actual value. Each system contracts the remaining coordinates, and multiplying
+the unit-boundary solution~\eqref{eq:hit} by the boundary value solves it. The
+termination assertion follows by taking \(r=0\) in the first identity and considering
+\(x=i\) for the converse.
+\end{proof}
+
+\subsection{An exact deviation formula}
+
+Write \(\Gamma_i(d)\) for the deviator's change in expected payoff relative to full
+cooperation. At \(i\) the decrease in contribution probability is \(q+r\). At every other
+root \(x\) it is \(q_x+r_x\). Substitution into~\eqref{eq:payoff} gives
+\begin{equation}\label{eq:gain}
+ \Gamma_i(d)=q\,[c-b e_i(R)]+r\,[c-b e_i(Q)].
+\end{equation}
+Constant defection \(d_0\) has \(q=1,r=0\), hence gain \(c-be_i(R)\). Positivity of \(b\)
+and \(H^R\le H^Q\) give the operational marginal reduction
+\begin{equation}\label{eq:reduction}
+ \Gamma_i(d)\le(q+r)\Gamma_i(d_0),\qquad
+ r=0\ \Longrightarrow\ \Gamma_i(d)=q\Gamma_i(d_0).
+\end{equation}
+The exact identity for \(r=0\) uses no sign restriction on the benefit. The assumption
+\(b>0\) enters when comparing the two exposure terms for divergent replacements.
+Proposition~\ref{prop:prop} also shows that constant defection makes every root terminate
+almost surely. Thus the benchmark is available even under a convention that restricts
+program substitutions to terminating ones.
+
+A useful consequence is the equivalence, for any budgeted, fully cooperating policy,
+\begin{equation}\label{eq:incentive}
+ P\text{ is a program Nash equilibrium}
+ \quad\Longleftrightarrow\quad
+ c/b\le e_i(R)\ \text{for every }i .
+\end{equation}
+Necessity follows by testing constant defection at each vertex. Conversely, when every
+benchmark gain is nonpositive,~\eqref{eq:reduction} shows the same for every replacement.
+Full cooperation already implies termination of the original roots. The quantifier on
+honest policies and the quantifier on deviations thus perform different jobs. The honest
+class makes the linear recursions possible at the \emph{other} vertices. The calculation
+places no limit on the number of calls made by the replacement itself.
+
+For example, a player could make several calls in sequence and defect only after a
+particular sequence of replies. Those queries may return to the deviator through an honest
+neighbor, so computing \(q\) and \(r\) from its text could itself require solving a
+branching recursion. Formula~\eqref{eq:gain} does not need that computation. The honest
+prefix leading to the first visit has only to know the two return masses and the missing
+mass of the invocation it reaches. A strategy that always runs forever gives the endpoint
+\(q=0,r=1\). It saves the whole contribution cost, but every honest caller waiting for it
+loses its contribution even if it would have forgiven a returned defection.
+
+\section{First-hit exposure and the extremal graph}\label{sec:extreme}
+
+\subsection{Bounding distinct visits}
+
+The individual column sums of a routing matrix need not be bounded by \(\T\). Consider a
+star in which the center stops and every leaf calls the center with probability \(p\).
+The center has exposure \((n-1)p\), and every leaf has zero exposure. Full cooperation must
+deter a change of code at every vertex. This makes a bound on the \emph{sum} of the
+column sums relevant.
+
+Borkar and Miclo's hitting-time argument \cite[Theorem 2]{miclo} is the closest
+precedent for the coverage bound below. Each step can discover at most one new vertex,
+and traversing a Hamiltonian cycle attains the resulting bound on discovery times.
+Here each discovery is weighted by the probability that the walk survives until then.
+
+\begin{lemma}[Coverage and equality]\label{lem:coverage}
+For a finite routing matrix \(A\) with row sums at most \(p\),
+\[
+ \sum_i e_i(A)\le n\T .
+\]
+Equality holds exactly when there is a single spanning cycle \(\sigma\) such that
+\(A_{x,\sigma(x)}=p\) for every \(x\) and all other entries vanish.
+\end{lemma}
+
+\begin{proof}
+Fix a root \(x\). Generate the walk in two stages. First form a chain with transition
+probabilities \(A_{yj}/p\), sending the residual in each row to a cemetery state.
+Independently, require a successful Bernoulli-\(p\) draw before each step of this chain.
+The path up to the first failed draw or cemetery visit has the killed-walk law for \(A\).
+In the first chain let \(\tau_k\) be the step at which it has visited \(k\) distinct
+vertices other than \(x\). Put \(\tau_k=\infty\) if this never happens and \(p^\infty=0\).
+Visiting \(k\) other vertices takes at least \(k\) steps. Conditioning on the first chain,
+\[
+ \sum_{i\ne x} H^A_{xi}
+   =\sum_{k=1}^{n-1}\E[p^{\tau_k}]
+   \ \le\ \sum_{k=1}^{n-1}p^k .
+\]
+Indeed, both sums on the left count the expected number of distinct other vertices visited
+before killing. Summing over \(x\) and exchanging the two vertex indices gives the bound.
+
+In case of equality every term reaches its upper bound, for every root. Since \(p<1\),
+\(\tau_k=k\) almost surely. The case \(k=1\) forces a full row at each vertex and precludes
+a self-transition. Moreover, every positive-probability path of length \(n-1\) must visit
+all \(n\) vertices. Choose one positive successor \(f(y)\) at each \(y\). From any starting
+vertex, the first \(n\) iterates \(y,f(y),\ldots,f^{n-1}(y)\) trace such a path, so include
+every vertex. In particular, starting from \(f(y)\) one reaches \(y\). Every vertex
+therefore has a predecessor and \(f\) is surjective. On a finite set \(f\) is a permutation,
+and its orbit from any vertex is the entire set.
+
+This conclusion holds for \emph{every} choice of positive successors. If \(x\) had a
+second positive successor, change just \(f(x)\) to that successor. Since \(f\) was a
+bijection the old value \(f(x)\) now has no preimage, contradicting the conclusion for
+the changed selection. Hence every row has a single successor, it carries weight \(p\),
+and the successors form a spanning cycle.
+
+Conversely, on such a cycle each other vertex lies at exactly one of the forward distances
+\(1,\ldots,n-1\) from a root. Its first-hit probability is \(p^k\) at distance \(k\).
+Every column and every row has off-diagonal sum \(\T\).
+\end{proof}
+
+The formal proof bounds coverage of an arbitrary set of targets by induction on its
+cardinality. For a target set \(B\), write \(F_B(x)=\sum_{i\in B}H^A_{xi}\). At a root in
+\(B\) one counts the immediate hit and continues with \(B\setminus\{x\}\). Outside \(B\)
+one must pay another call before the first possible hit. Maximizing over the root gives
+\(F_B(x)\le 1+\cdots+p^{|B|-1}\) for \(B\ne\varnothing\), with strict inequality when
+\(x\notin B\).
+Equality propagates through every positive successor after deleting the visited vertex.
+With \(B\) equal to the full vertex set, this yields the same successor-selection argument.
+The proof uses the finite first-hit equations directly.
+
+\subsection{Rigidity of the policy}
+
+Apply Lemma~\ref{lem:coverage} to \(R\) and sum~\eqref{eq:incentive}. This proves
+\(c/b\le\T\). At equality all \(n\) incentive lower bounds must be met with equality,
+and the sum bound must be saturated. Thus the positive entries of \(R\) trace a single
+spanning cycle \(\sigma\) with weight \(p\) in every row. Each such entry arises from
+an allowed call, so all the cycle edges belong to \(G\).
+
+The matrix statement still has to identify the actual actions. A supported calling plan
+responds to \(\C\) with \(\C\) by full cooperation. A plan counted in \(R_{x,\sigma(x)}\)
+also responds to \(\D\) with \(\D\). There are only two possible replies, so this response
+function is the identity. The mass of that particular plan is therefore exactly \(p\).
+It exhausts the call budget. All remaining mass \(1-p\) must stop and contribute. This
+shows equality of the distributions on contingent plans, including choices after a reply
+that has probability zero under full cooperation.
+
+For the converse, install the indicated policy on any spanning cycle. Every root stops
+eventually since the probability of \(k\) consecutive calls is \(p^k\). The terminal
+player contributes and that action is copied all the way back. Here \(R=Q\) and both
+exposures are \(\T\). Formula~\eqref{eq:gain} specializes for every replacement to
+\[
+ \Gamma_i(d)=(q+r)(c-b\T).
+\]
+This proves sufficiency up to the threshold. At the threshold all the deviations are
+payoff-neutral. Below it a replacement losing contribution mass has a strictly negative
+gain. Nash equilibrium throughout uses weak best responses.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+The return law and the two first-hit matrices give~\eqref{eq:gain}.
+Constant defection therefore requires \(c/b\le e_i(R)\) for every \(i\).
+Lemma~\ref{lem:coverage} bounds their mean by \(\T\). Equality forces the
+cycle and the plan probabilities just derived. Conversely~\eqref{eq:gain}
+on that cycle bounds the gain of every replacement. The quantitative
+non-Hamiltonian clause is Proposition~\ref{prop:gap} below.
+\end{proof}
+
+\subsection{A uniform gap}
+
+Let \(\mathcal A(G,p)\) consist of the nonnegative real routings supported on
+\(G\) with row sums at most \(p\), and let \(\overline e(A)=n^{-1}\sum_i e_i(A)\).
+
+\begin{proposition}[A circumference gap]\label{prop:gap}
+Let \(1\le L<n\) bound the length of every simple directed cycle of \(G\), taking
+\(L=1\) for an acyclic graph. For every \(A\in\mathcal A(G,p)\),
+\[
+ \min_i e_i(A)\le\overline e(A)\le \T-\Delta_{n,L}(p),\qquad
+ \Delta_{n,L}(p)=\frac1n\min_{1\le k\le L} k(p^k-p^n)
+ \ \ge\ \frac{p^L-p^n}{n}.
+\]
+Every non-Hamiltonian graph admits \(L=n-1\), giving a gap of at least
+\((1-p)p^{n-1}/n\).
+\end{proposition}
+
+\begin{proof}
+Complete each row to mass \(p\) by adding its deficit to the diagonal.
+This increases first hits weakly and creates only loops. Divide by \(p\) and
+sample one successor independently at each vertex. For a walk from any root,
+use the sampled successor on the first departure from each vertex and a fresh
+draw on later departures. This gives each walk its original completed-row law.
+The walks from different roots can share the first departures when computing
+the mean; this coupling does not concern the independence of payoff experiments.
+
+Every sampled successor function has a periodic orbit, say of length \(k\le L\).
+For each of its \(k\) roots, the walk revisits its starting vertex at step \(k\).
+The \(j\)th distinct other vertex, for \(k\le j\le n-1\), can therefore be
+discovered no earlier than step \(j+1\). Its discounted hit falls short by at
+least \(p^j-p^{j+1}\) compared with discovery at step \(j\), also if it is never
+seen. The deficits sum to \(p^k-p^n\) per orbit root. All other deficits are
+nonnegative. Average over the first departures, divide by \(n\), and use that
+total row coverage equals total column exposure after the diagonal is removed.
+\end{proof}
+
+A stronger Lean bound counts transient roots as well. For \(L\le j<n\), at
+least \(j\) roots of each sampled function have forward orbit size at most \(j\).
+Indeed, a larger orbit leads to a cycle of size at most \(L\), dropping one
+vertex per step until some orbit has exactly \(j\) vertices. All its vertices
+qualify. A root with orbit size \(r\) repeats at step \(r\), so summing its
+deficit \(p^r-p^n\) by levels gives
+\[
+ \overline e(A)\le \T-\frac1n\sum_{j=L}^{n-1} j(p^j-p^{j+1}).
+\]
+\paragraph{Sharpness of the orbit count (written example).} Attach a chain of \(n-L\)
+vertices leading into an \(L\)-cycle. Each cycle vertex has orbit size \(L\);
+the chain vertices, in order of distance from the cycle, have sizes \(L+1,\ldots,n\).
+Thus exactly \(j\) roots have orbit size at most \(j\) for each \(L\le j<n\).
+Later repeats and the least-column constraint can give larger exposure gaps.
+
+\paragraph{How small can the price gap be?}
+Let \(\gamma_n(p)\) be the universal price minus the largest price of a
+non-Hamiltonian graph. For \(n\ge4\) and \(m=\lfloor n/2\rfloor\),
+\[
+ \frac{n-1}{n}(1-p)p^{n-1}\le\gamma_n(p)
+ \le T_n(p)-T_m(p)=\frac{p^m(1-p^{n-m})}{1-p}.
+\]
+The lower bound takes \(L=n-1\) in the orbit sum. For the upper bound use
+two disjoint directed cycles of sizes \(m,n-m\). Copying on them gives
+exposures \(T_m(p)\) and \(T_{n-m}(p)\), and the source cut on the smaller cycle
+proves its price is exact. Lean verifies the exact graph price for two equal
+cycles. The unequal-size and bridge arguments here are written consequences.
+Adding a bidirectional bridge between one vertex in each cycle makes the graph
+strongly connected, preserves the feasible policy, and cannot create a simple
+spanning cycle: crossing back would reuse a bridge endpoint.
+Thus no inverse-polynomial lower bound can hold at fixed \(p\), even under
+strong connectivity. At \(n=40,p=1/2\) the deficit of the disjoint pair is
+\(2^{-19}(1-2^{-20})<0.000002\).
+
+A second construction bounds the shortfall at circumference \(n-1\)
+(written calculation). On a clique of \(m=n-2\) vertices and an additional
+vertex \(u\) adjacent to all of them, attach a pendant vertex \(v\) to \(u\).
+Send mass \(p\) from \(u\) to \(v\) and back. Each clique vertex sends
+\(\varepsilon\) to \(u\) and \(\alpha=p-\varepsilon\) to the next clique
+vertex cyclically. The three column exposures, respectively for a clique
+target, \(u\), and \(v\), are
+\[
+ T_m(\alpha),\qquad p+\frac{m\varepsilon}{1-\alpha},\qquad
+ p+\frac{mp\varepsilon}{1-\alpha}.
+\]
+Indeed the probability of reaching \(u\) from the clique solves
+\(h=\varepsilon+\alpha h\). At \(p=1/2\), choose
+\(\varepsilon=1/(2(m-1))\). The last exposure is one and the middle one
+is at least one, so the minimum is \(T_m(\alpha)\).
+The optimized graph price therefore has shortfall at most
+\(T_n(1/2)-T_m(\alpha)=2/m+O(2^{-m})\), by the finite geometric sum.
+
+If a nonempty proper set \(S\) has no incoming edge, all hits on \(S\) originate
+inside it. Summing the coverage bound over those roots yields
+\(\sum_{i\in S}e_i(A)\le |S|T_{|S|}(p)\).
+If \(y\) is inaccessible from \(x\), the vertices that can reach \(y\) form
+such a set and omit \(x\). Thus lack of strong connectivity costs at least \(p^{n-1}\).
+
+For the graph-specific optimum write
+\begin{equation}\label{eq:best}
+ V_{\rm add}(G,p)=\max_{A\in\mathcal A(G,p)}\min_i e_i(A).
+\end{equation}
+The feasible pairs \((A,H)\) form a closed subset of the compact cube
+\([0,1]^{2n^2}\) by the row constraints and first-hit equations~\eqref{eq:hit}.
+The set contains \((0,I)\), and uniqueness in~\eqref{eq:hit} identifies \(H=H^A\).
+The finite minimum of the column exposures is continuous, so the maximum exists.
+It is the best sustainable ratio. Indeed, every sustaining policy supplies a feasible
+\(R\) in~\eqref{eq:incentive}. Conversely, realize any \(A\) by calling \(j\) and copying
+with probability \(A_{xj}\), otherwise stopping and contributing. This policy terminates
+almost surely, fully cooperates, and has \(R=Q=A\), so its best ratio is \(\min_i e_i(A)\).
+
+
+Equal row budgets matter. On a triangle with budgets \(1/16,1/2,1/2\), a split
+routing sustains \(1/4\), while any routing with one possible successor per vertex
+sustains at most \(3/32\) (Proposition~\ref{prop:weakcaller}).
+
+\subsection{An expected budget for adaptive calls}
+
+Write \(A_{xj}\) for the expected number of direct calls from a fresh honest invocation
+of \(x\) to \(j\) in all-honest play. An adaptive program may condition each call on its
+private state and earlier replies. The budget requires \(\sum_j A_{xj}\le p\).
+
+\begin{theorem}[Adaptive transfer]\label{th:transfer}
+Fix a graph \(G\), real \(0<p<1\), \(b>0\), and a list of distinct voters of the same
+fixed length for each beneficiary. Let the benefit be a nondecreasing function of the
+number of contributing voters, and run the roots independently. If graph-respecting
+adaptive programs with expected direct-call budget \(p\) in all-honest play sustain full cooperation, the one-call
+copy policy on their expected matrix \(A\) sustains it at the same cost and benefit.
+Thus adaptive programs and one-call policies have identical attainable ratios on each graph.
+\end{theorem}
+
+\begin{proof}
+Let \(P\) be the honest profile and replace \(i\) by any program, obtaining \(P'\).
+Write \(z_x\) for its missing contribution probability at root \(x\), and set \(s=z_i\).
+At each honest call to \(j\), a contributing answer allows the original continuation
+to resume, while any other outcome can cost at most its mass \(z_j\).
+Let \(\mu_t^x(u)\) be the probability that the root frame of \(x\) is active in
+state \(u\) at interpreter step \(t\), with no suspended callers, and \(a_{xj}(u)\)
+its probability of issuing a call to \(j\) there. The occupation formula is
+\(A_{xj}=\sum_{t,u}\mu_t^x(u)a_{xj}(u)\). It counts each direct call once,
+irrespective of the time spent inside any child. At a call with continuation \(k\),
+the expected remaining charge is the immediate charge plus the sum, over answers
+\(\xi\), of \(\rho_j(\xi)\) times the charge from the resumed state \(k(\xi)\).
+This recursion follows by appending the parent stack to the child's execution:
+the parent accrues no direct charge until the child returns.
+
+Fix \(x\ne i\). Let \(V(u)\) be the eventual contribution mass in \(P'\) from
+private state \(u\) of \(x\) with empty stack. Let \(W(u)\) be the expected
+total charge under \(P\) from that state, counting \(z_j\) at each direct call to \(j\).
+For every horizon \(t\) the honest probability of returning \(\C\) by time \(t\)
+from \(u\) is at most \(V(u)+W(u)\). At horizon zero the claim holds. At the
+next instruction a return settles the comparison, and a local advance uses
+the induction hypothesis. At a call to \(j\) with continuation \(k\), the
+honest child returns only \(\C\). Finite-horizon composition bounds the honest
+contribution by the shorter-horizon bound \(V(k(\C))+W(k(\C))\), even if the
+child uses up the horizon. Since \(V(k(\C))\le1\),
+\[
+ V(k(\C))+W(k(\C))\le (1-z_j)V(k(\C))+z_j+W(k(\C)).
+\]
+The first term is the contribution through a \(\C\) reply in \(P'\);
+the other two terms are exactly the immediate and future charges under \(P\).
+Averaging over the common instruction law proves the induction step.
+Taking the supremum at entry gives \(1\le1-z_x+\sum_j A_{xj}z_j\).
+Subtract the first-hit recursion
+for \(sH^A_{\cdot i}\). A positive maximum excess would be at most \(p\) times itself.
+Thus \(z_x\le sH^A_{xi}\). On the copy policy the Bernoulli replacement gives
+exactly these upper bounds. Any other replacement with the same missing own mass
+costs exactly the same benefit there, by Proposition~\ref{prop:prop} and independence.
+The saved cost is the same, so every incentive inequality transfers. Conversely,
+every one-call policy is an adaptive program with the same expected budget.
+\end{proof}
+
+The same comparison works for a monotone benefit of the \emph{set} of
+contributors, even if each beneficiary has a different function. Couple the two
+independent-root experiments with one uniform draw per voter. The copy policy's
+missing set contains the adaptive profile's missing set coordinatewise at the
+same own loss. Monotonicity orders the benefit losses. Theorem~\ref{th:set-prices}
+verifies this extension for individual call budgets and costs.
+
+For the additive game the transfer gives a graph-specific price.
+
+\begin{corollary}[Expected-calls budget]\label{cor:branch}
+Fix \(G\), real \(0<p<1\), and \(b>0\). Let the honest programs respect \(G\) and the expected budget \(p\). If this profile fully
+cooperates and is a program Nash equilibrium, then
+\[
+             c/b\le\min_i e_i(A)\le V_{\rm add}(G,p).
+\]
+The best sustainable ratio in this class equals \(V_{\rm add}(G,p)\) and is attained by a one-call
+copy policy. In particular \(c/b\le\T\). When \(G\) has no Hamiltonian cycle,
+the explicit gap in Proposition~\ref{prop:gap} applies.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{th:transfer} and the one-call incentive constraint give
+\(c/b\le e_i(A)\) at each target. A maximizing matrix in~\eqref{eq:best}
+attains \(V_{\rm add}(G,p)\); Proposition~\ref{prop:gap} gives the gap.
+\end{proof}
+
+The hypothesis class contains genuinely adaptive programs. Take two players
+and let \(y\) always contribute. Player \(x\) follows these rules:
+\begin{enumerate}
+\item With probability \(1-p/2\), contribute immediately. Otherwise call \(y\).
+\item On a defecting reply, defect. On a contributing reply, call \(y\) again and copy its answer.
+\end{enumerate} The occupation formula gives
+\(A_{xy}=p/2+p/2=p\), with every other entry zero.
+
+\begin{proposition}[Adaptive rigidity]\label{prop:adaptive-rigidity}
+Let \(n\ge2\), \(0<p<1\), \(b>0\), and suppose graph-respecting programs with
+expected budget \(p\) fully cooperate in additive Nash equilibrium at \(c/b=\T\). Then the all-honest matrix satisfies \(A=pP_\sigma\) for a single
+spanning cycle \(\sigma\), where \(P_\sigma\) is its permutation matrix. For every root \(x\) and target \(i\),
+\[
+  \Pr(x\text{ fails under constant defection at }i)
+  =\Pr(x\text{ enters }i\text{ in honest play})=H^A_{xi}.
+\]
+In all-honest play each root calls its successor exactly once with probability \(p\) and makes no
+calls otherwise. After a contributing reply it contributes almost surely; against a
+constantly defecting successor it contributes with probability \(1-p\).
+\end{proposition}
+
+\begin{proof}
+Fix a player \(i\) and let \(h_x\) be the probability that root \(x\) enters \(i\)
+in honest play. Stopping at the first entry reads no instruction of \(i\), so its
+replacement by constant defection can reduce the contribution probability by at
+most \(h_x\). Inside a child the entry probability is unchanged by appending the
+suspended stack. Charging \(h_j\) at each call to \(j\) in the occupation recursion
+gives \(h_x\le\sum_j A_{xj}h_j\) for \(x\ne i\), with \(h_i=1\).
+The maximum argument in Theorem~\ref{th:transfer} yields \(h_x\le H^A_{xi}\).
+
+All bounds in the sum of the individual incentive constraints are tight.
+Lemma~\ref{lem:coverage} therefore forces cycle routing, and the entry and loss
+bounds are equal term by term. Fix \(x\) and write \(i=\sigma(x)\), so \(H^A_{xi}=p\). Reaching \(i\) requires a
+first direct call. Its probability is therefore at least \(p\), while the expected
+number of all direct calls is at most \(p\). Charging the first issue separately
+from calls issued after the child returns shows that the expected number after the
+first is zero. Since \(A_{xj}=0\) for \(j\ne i\), the probability of making exactly
+one call, to \(i\), is \(p\). After a contributing reply the root contributes almost
+surely in honest play. When \(i\) instead always defects, the entrywise loss is \(p\),
+so \(x\) contributes with probability \(1-p\).
+\end{proof}
+
+The first-call laws of Proposition~\ref{prop:adaptive-rigidity} alone do not suffice for Nash. On a two-player cycle, let each player
+contribute without calling with probability \(1-p\). Otherwise it calls its peer,
+contributes on a contributing reply, and calls the peer once more on a defecting
+reply, returning the second answer. In honest play the initial chain ends almost
+surely and all replies are contributing, so there are no retries. Constant defection
+by one player reduces the other's contribution probability by \(p\). But a replacement
+that defects immediately with fresh probability \(q\in(0,1)\) and otherwise contributes
+causes a loss only on two successive defecting replies, with probability \(p q^2\).
+At \(c=bp\) its net gain is \(cq-bp q^2=bpq(1-q)>0\), in the additive game.
+
+A different second-call rule \emph{can} be an equilibrium. On the same two-cycle,
+let the caller discard the second answer and defect whenever its first reply was
+defection. Against immediate replacements its action is exactly the first reply.
+The Bernoulli test below therefore gives the copy-cycle price, although a constantly
+defecting peer receives two calls whenever the first call is made. This observation
+in prose illustrates the all-honest qualifier in Proposition~\ref{prop:adaptive-rigidity}.
+
+\subsection{Testing adaptive equilibria with immediate replacements}
+
+Write \(d_{xi}(q)\) for the loss in contribution probability at \(x\) when \(i\)
+immediately defects with fresh probability \(q\) and otherwise contributes.
+\begin{theorem}[Bernoulli replacement test]\label{th:bernoulli}
+At full cooperation and for every nondecreasing count benefit, Nash is equivalent
+to deterring these replacements at every player and every rate, without an honest
+call budget. In the additive game this means
+\(\sum_{x\ne i}d_{xi}(q)\ge(c/b)q\) at every \(i\) and \(q\in[0,1]\).
+\end{theorem}
+\begin{proof}
+First compare actual payoffs, allowing any baseline. Suppose \(P,P'\)
+agree outside \(i\) and \(\rho_i^P(a)\le\rho_i^{P'}(a)\) for both actions \(a\),
+where each law includes callbacks under its own profile. For any active state
+\(u\) with empty stack (state zero if \(i\) is active), the induction
+invariant is \(\rho_t^P(u,a)\le\rho^{P'}(u,a)\). The right horizon is unlimited.
+The base case is immediate. At \(i\)'s entry the claim follows from the assumed
+inequalities. At another vertex returns and local advances preserve it.
+For a call to \(j\) from \(x\ne i\), write \(k_b\) for the state resumed on
+reply \(b\). A child and its continuation that finish within \(t\) remaining
+steps each finish within \(t\) steps. Fresh invocation and stack composition
+therefore bound this instruction's contribution by
+\[
+ \sum_{b\in\{\C,\D\}}\rho_t^P(j,b)\rho_t^P(k_b,a)
+ \ \le\ \sum_b\rho^{P'}(j,b)\rho^{P'}(k_b,a).
+\]
+Both factors on the left are covered by induction, including a fresh callback
+to \(i\). The last sum is the exact eventual mass of the call by
+Lemma~\ref{lem:return}. Average over the common instruction and take the supremum in \(t\).
+
+An immediate lottery returning each action with its original mass and looping
+with the residual mass preserves all root laws by applying the comparison both
+ways. Transferring that looping mass to \(\D\) preserves own contribution and
+increases peer contribution probabilities weakly. Coupling independent roots
+by one uniform per voter orders their contributing sets, hence their expected
+monotone benefits. Thus the Bernoulli tests against the actual baseline suffice
+(with baseline termination for the Nash predicate). At full cooperation the
+baseline contributes with certainty, giving the displayed loss test.
+\end{proof}
+
+\begin{theorem}[Two payoff comparisons at the additive threshold]\label{th:fair}
+Fix \(n\ge2\), real \(0<p<1\), \(b>0\), and \(c/b=\T\). Let the honest
+programs call only out-neighbors in \(G\) and fully cooperate. Write \(A_{xj}\)
+for the expected number of direct calls to \(j\) from a fresh invocation of \(x\)
+in all-honest play, and assume \(\sum_j A_{xj}\le p\) at each \(x\).
+The profile is an additive program Nash equilibrium if and only if, for every
+player, neither constant defection nor immediate defection with probability \(1/2\)
+raises its payoff. Equivalently, both of the following conditions hold:
+\begin{enumerate}
+\item \(A=pP_\sigma\) on a spanning cycle and every first-entry probability equals
+the corresponding \(H^A_{xi}\).
+\item For every \(x\ne i\), the fair replacement at \(i\) gives
+\(d_{xi}(1/2)=H^A_{xi}/2\), an equality of exact eventual return probabilities.
+\end{enumerate}
+In equilibrium, each root's expected number of calls after its first is automatically
+zero in all-honest play.
+\end{theorem}
+
+\begin{proof}
+The call-charge induction of Theorem~\ref{th:transfer} gives
+\(s_x\le s_iH^A_{xi}\) for the missing masses of any replacement.
+Deterring constant defection gives \(\T\le\sum_{x\ne i}d_{xi}(1)\le e_i(A)\)
+at each target. Mean rigidity forces a spanning cycle and equality of loss,
+entry and hit at every root. At the fair coin the sum of the upper bounds is exactly the required loss at the cycle price.
+Deterring this second replacement forces equality at every other root.
+
+For the converse mark the replacement state just after it samples \(\D\).
+At that state one machine returns \(\D\), while its twin loops forever. At the fair
+parameter the looping twin also loses at most \(H^A_{xi}/2\) by the preceding bound.
+Every finite contributing trace that avoids the mark has identical
+probability in the two machines. The looping machine has no contributing trace
+through the mark. Sum over disjoint traces stopped at their first root return:
+the difference in eventual masses is exactly the nonnegative sum over
+contributing traces through a mark in the returning machine. At the fair rate
+this difference is zero because the returning loss reaches its upper bound
+and the looping loss lies between it and the same bound. Thus each marked
+contributing trace has zero probability. At any other rate, including an endpoint,
+a positive-probability finite trace would still be positive at the fair rate:
+only finitely many Bernoulli factors change and both fair factors are positive.
+Consequently the twins have equal contribution mass at every rate.
+The looping twin loses at least \(q\) times the honest probability of first entering
+\(i\), since a loop at that first visit prevents the caller's return. The first condition
+identifies this probability with \(H^A_{xi}\). Summing gives the additive Bernoulli
+test for every \(q\). The first-call argument above gives the stated consequence.
+\end{proof}
+
+\begin{corollary}[One interior test per player]\label{cor:single}
+Under the hypotheses of Theorem~\ref{th:fair}, prescribe any \(u_i\in(0,1)\)
+for each player. Deterring its Bernoulli replacement at that rate for every
+player is equivalent to additive Nash. At any additive price a test at an
+interior rate suffices on each binding column.
+\end{corollary}
+\begin{proof}
+Fix a target \(i\) and peer \(x\), and abbreviate \(H=H^A_{xi}\).
+Full cooperation means that \(i\) eventually answers \(\C\) almost surely.
+Replacing \(i\) by immediate cooperation therefore preserves the eventual answer
+law at every root by oracle substitution. Under this replacement, let \(\nu_k\)
+be the probability that a run from \(x\) enters \(i\) exactly \(k\) times before
+returning \(\C\). These probabilities sum to one. If \(i\) instead loops with probability \(s\) at each entry,
+a trace with \(k\) entries contributes exactly when all \(k\) draws survive.
+Thus the contribution mass is \(M_s=\sum_{k\ge0}\nu_k(1-s)^k\), including
+\(0^0=1\).
+
+For any interior \(u=u_i\), the returning loss is bounded above by the
+looping loss \(1-M_u\), itself at most \(uH\) by Theorem~\ref{th:transfer}.
+On a binding column the cost comparison forces equality at every peer, since
+the upper bounds sum to exactly \(u c/b\). For \(s>0\),
+\[
+ (1-M_s)/s=\sum_{k\ge1}\nu_k\sum_{j=0}^{k-1}(1-s)^j .
+\]
+This ratio is at most \(H\) and equals \(H\) at \(u\). Comparing \(u/2\)
+with \(u\) forces \(\nu_k=0\) for every \(k\ge2\), because each corresponding
+summand strictly decreases. Hence \(\nu_1=H\), and \(1-M_s=sH\) for all \(s\).
+Equality between looping and returning mass at \(u\) rules out every finite
+rescue trace, by the support argument above, so the returning loss is also \(sH\)
+throughout. At the universal price the individual tests first force
+\(e_i(A)\ge\T\) for every \(i\); mean rigidity makes every column binding.
+Summing the peer equalities and applying Theorem~\ref{th:bernoulli} concludes.
+\end{proof}
+
+\paragraph{Binding and slack columns (Lean).} At any ratio \(r=c/b\), a fully
+cooperating budgeted profile is additive Nash exactly when \(r\le e_i(A)\) for
+every \(i\), each binding column passes one prescribed interior test, and each
+strictly slack column passes all Bernoulli tests. The interior rate may differ
+by player. In particular, at the graph price \(r=V_{\rm add}(G,p)\), every
+profile sustaining \(r\) has a matrix maximizing~\eqref{eq:best}. On a binding
+column, \(sr\le\sum_{x\ne i}d_{xi}(s)\le s e_i(A)=sr\), so every peer loss
+equals \(sH^A_{xi}\) at every rate.
+
+A branching optimizer can occur below the universal price. For a prose example
+take a disjoint pair and complete triangle at \(p=1/2\). Use peer copying on
+the pair and the policy of Appendix~\ref{app:branching} with \(a=2/5,s=1/20\)
+on the triangle. Against Bernoulli defection at rate \(q\), the events that only
+one-call plans are drawn along the paths of lengths one and two guarantee losses
+of at least \(aq\) and \(a^2q\), respectively. Their sum is \(14q/25>q/2\) for
+\(q>0\). The pair attains \(1/2\), which its source-cut bound makes optimal for
+the whole graph.
+
+No fixed finite list of rates suffices on the slack columns (prose).
+Use a copy pair and a disjoint copy triangle at budget \(p\), and modify just
+one triangle vertex \(x\). On receiving \(\mathrm D\) from its successor \(i\),
+it rescues with probability \(\rho_{\rm res}(q)\) determined by further independent replies
+from \(i\). Its other behavior is unchanged. Against Bernoulli \(q\) at \(i\)
+the total loss is \((p+p^2)q(1-\rho_{\rm res}(q))\); each other target still has an ordinary
+direct predecessor, sufficient for the graph price \(p\). Given any finite test
+list, choose a closed interval strictly inside \((0,1)\) disjoint from it.
+Rescue if the empirical defection frequency of \(m\) further calls falls in that
+interval. For sufficiently large \(m\), Chebyshev's inequality gives
+\(\rho_{\rm res}(q)<p/(1+p)\) at every listed rate and \(\rho_{\rm res}(q)>p/(1+p)\) at the midpoint.
+The profile passes every listed test and fails at the midpoint. All further
+calls occur off the honest path.
+
+\section{One target for all convex exposure bounds}\label{sec:convex}
+
+Row coverage follows by ordering discoveries along a single walk. The incentive
+constraints need a \emph{column}: the roots that can be affected by replacing one
+player. Reversing the chain selects a target before the benefit is specified.
+
+\begin{lemma}[A common target for all prefix bounds]\label{lem:column}
+For every routing \(A\) of row budget \(p\), some target \(i\) satisfies
+\[
+ \sum_{x\in S}H^A_{xi}\le\sum_{d=1}^{|S|}p^d
+ \qquad\text{for every }S\subseteq V\setminus\{i\}.
+\]
+Unless \(A\) spends the full budget on a spanning cycle, such an \(i\)
+can be chosen with strict inequality for \(S=V\setminus\{i\}\).
+\end{lemma}
+
+\begin{proof}
+For \(p<r<1\) set \(\pi=\mathbf 1^{\mathsf T}(I-A/r)^{-1}\).
+The positive weights satisfy \(\pi A\le r\pi\), so the reversed matrix
+\(B_{ix}=\pi_x A_{xi}/\pi_i\) has row budget \(r\). This is the
+usual time-reversal formula with subinvariant weights
+\cite[eq.~(1.32)]{levinperes}. The Green matrix \(Z=(I-A)^{-1}\) counts expected
+visits before killing \cite[eq.~(9.16)]{levinperes}. Conditioning on the first
+visit to \(i\) gives \(Z_{xi}=H^A_{xi}Z_{ii}\).
+Transposing the resolvent yields \(H^A_{xi}=(\omega_i/\omega_x)H^B_{ix}\) with
+\(\omega_x=\pi_x/Z_{xx}\). A target minimizing \(\omega_i\) has its entire column bounded
+by one row of \(H^B\). The row coverage bound applies simultaneously to every
+subset of that row. Along a sequence \(r\downarrow p\), one minimizing target
+recurs infinitely often. The reversed matrices and their hits lie in a compact
+cube. A convergent subsequence satisfies the budget at \(p\) and the first-hit
+equations in the limit. Thus the same column is dominated entrywise by one row
+at budget \(p\), even on a reducible graph.
+
+If the positive-edge graph of \(A\) is reducible, choose a proper nonempty
+source component \(C\). For \(i\in C\), \(H^A_{xi}=0\) outside \(C\).
+A walk from \(C\) that leaves cannot return, so the hits within \(C\) coincide
+with those of its restricted matrix, with exits counted as killing. Apply the weak
+bound on \(C\). For the selected target, any set \(S\) contributes only through
+\(S\cap C\), and its prefix bound extends since the geometric sums increase.
+The full column is at most \(T_{|C|}(p)<T_n(p)\).
+
+In the irreducible case normalize the weights to sum to one before taking a
+subsequence as \(r\downarrow p\). Their limit has total one and satisfies
+\(\pi A\le p\pi\). Any positive coordinate propagates along every positive
+edge, because \(p\pi_j\ge\pi_x A_{xj}\); thus all are positive.
+The reversal identity now holds directly at budget \(p\). If
+\(\omega_j>\omega_i=\min_x\omega_x\), the reverse graph is also strongly
+connected, so \(H^B_{ij}>0\). The deficit of the selected column against the
+reversed row is exactly
+\(\sum_{x\ne i}(1-\omega_i/\omega_x)H^B_{ix}>0\). If all weights coincide,
+every column satisfies the prefix bounds. Either some column total is strict
+or their sum is \(nT_n(p)\); the latter forces the spanning cycle by
+Lemma~\ref{lem:coverage}.
+\end{proof}
+
+For comparison, Hoeffding's fixed-mean
+theorem maximizes the expectation of a convex function of a Bernoulli sum by
+equalizing the success probabilities \cite[Theorem 3]{hoeffding}. Here the first-hit
+columns can have different sums.
+
+\begin{theorem}[Convex first-hit exposure]\label{th:convex}
+Let \(A\) be any nonnegative routing matrix on \(n\ge2\) vertices with row sums at
+most \(0<p<1\). There is a single target \(i\) such that for every nondecreasing convex \(g:[0,p]\to\mathbb R\) with \(g(0)=0\),
+\[
+  \sum_{x\ne i}g(H^A_{xi}) \ \le\ C_g,\qquad
+  C_g=\sum_{d=1}^{n-1}g(p^d).
+\]
+Every full-budget spanning cycle attains this bound. If \(g(p^{n-1})>0\), every
+routing whose \emph{least} transformed column equals \(C_g\) has this form.
+\end{theorem}
+
+\begin{proof}
+Lemma~\ref{lem:column} weakly submajorizes the selected column by the
+geometric vector. The Tomi\'c--Weyl inequality \cite[\S4.B.2]{majorization}
+gives the displayed bound for every such \(g\). Linear interpolation at
+the finitely many entries suffices even if \(g\) is discontinuous at \(p\).
+The same inequality applies separately to every row by the discovery bound
+of Lemma~\ref{lem:coverage}. Hence the sum over all columns is at most \(nC_g\).
+Every full-budget cycle has precisely the geometric entries at each target.
+
+For the converse let \(\alpha=g(p^{n-1})>0\) and \(f(u)=\max\{g(u)-\alpha u,0\}\).
+This convex function vanishes at zero and is nondecreasing on the interval. For
+\(0<u<v\), convexity gives \(f(u)\le(u/v)f(v)\le f(v)\).
+At every geometric comparison point \(g(p^d)\ge \alpha\ge \alpha p^d\), so
+\(C_f=C_g-\alpha\T\). Applying the sum bound to \(f\) gives
+\[
+  n C_g-\sum_{i}\sum_{x\ne i}g(H^A_{xi})
+  \ \ge\ \alpha\left(n\T-\sum_i e_i(A)\right).
+\]
+If the least column equals \(C_g\), the left side is at most zero.
+Lemma~\ref{lem:coverage} makes the right side nonnegative. Since \(\alpha>0\), total
+ordinary exposure is maximal. The same lemma forces a full-budget spanning cycle.
+Taking \(g(u)=u\) recovers the additive threshold and its equality condition.
+\end{proof}
+
+\paragraph{Equality when the transform vanishes near zero.}
+On four vertices route with weight \(p\) in each direction within each of two
+disjoint pairs. Every off-diagonal column consists of \(p,0,0\). For the convex
+nondecreasing function \(g(u)=\max\{0,u-p^2\}\), every column therefore sums to
+\(p-p^2\). The spanning-cycle benchmark is also \(p-p^2\), since \(g(p^2)=g(p^3)=0\).
+The routing graph has no spanning cycle. The example holds for every \(0<p<1\).
+
+\section{Which public goods can sustain cooperation?}\label{sec:symmetric-benefits}
+
+Take the other \(m=n-1\) roots as voters. Write \(h_i^A=(H^A_{xi})_{x\ne i}\),
+\(v_p=(p,p^2,\ldots,p^m)\), and \(w=f(m)-f(m-1)\).
+The first result requires no curvature assumption.
+
+\begin{theorem}[Exact price on each graph]\label{th:all-prices}
+Let \(f\) be nondecreasing, \(b>0\), and \(0<p<1\). With independent root runs
+and the expected direct-call budget in all-honest play, full cooperation in program Nash
+equilibrium is attainable exactly when
+\[
+ \frac cb\le V_f(G,p):=\max_{A\in\mathcal A(G,p)}
+     \min_{i,\;0\le s\le1} B_f(h_i^A,s),\qquad
+ B_f(h,s)=
+ \begin{cases}\mathcal D_f(sh)/s,&s>0,\\ w\sum_j h_j,&s=0.\end{cases}
+\]
+A single copy policy on a maximizing matrix works at every lower price.
+\end{theorem}
+\begin{proof}
+Theorem~\ref{th:transfer} bounds the actual loss at every root by its
+scaled hit in the expected matrix. On the corresponding copy policy the
+Bernoulli replacement realizes that vector exactly.
+Theorem~\ref{th:bernoulli} then gives the scalar tests
+\((c/b)s\le \mathcal D_f(sh_i^A)\) for every target and rate. Independence makes
+\(\mathcal D_f(sh)\) a polynomial in \(s\), with zero constant term and linear
+coefficient \(w\sum_j h_j\). Dividing by \(s\) therefore gives a polynomial
+extension jointly continuous in \(h,s\). Its minimum over a finite set of
+targets and the compact interval is continuous in the hits. Maximizing on
+the compact feasible routing--hit pairs of~\eqref{eq:best} proves attainment.
+\end{proof}
+
+\begin{theorem}[Symmetric public goods]\label{th:symmetric}
+With independent root runs and nondecreasing \(f\), the price is zero on every graph
+if and only if \(w=0\). If the increments \(f(j+1)-f(j)\) are nonincreasing,
+the exact price on each graph is \(wV_{\rm add}(G,p)\). Its universal ceiling is \(w\T\),
+and on a non-Hamiltonian graph it is at most \(w(\T-\Delta_{n,L}(p))\) under the hypotheses of Proposition~\ref{prop:gap}. If the increments are nondecreasing,
+the graph price is \(\max_A\min_i \mathcal D_f(h_i^A)\), and the sharp universal price is \(\mathcal D_f(v_p)\).
+In both classes every spanning copy cycle attains the universal price.
+When \(w>0\), equality at the universal price forces the all-honest expected direct-call matrix to be \(pP_\sigma\)
+for a spanning cycle. For one-call honest policies it also forces the entire
+copy-cycle policy distribution. Every graph without a Hamiltonian cycle then has
+a uniform strict gap. In the convex case with \(w>0\), all constant-defection losses at
+the universal price reach their first-hit bounds and the all-honest first-call laws follow.
+\end{theorem}
+
+\begin{proof}
+For a one-call copy policy with routing \(R\) and peer hit columns \(h_i\), the derivative at zero is \(w\sum_{x\ne i} H^R_{xi}\), since only a single failure
+enters to first order. A zero derivative rules out every positive cost. At zero
+cost unconditional cooperation works on every graph. Conversely, consider a spanning copy cycle.
+The direct predecessor fails with probability \(sp\). Whenever it fails, the benefit
+loss is at least \(w\), regardless of the other roots. This sustains \(c/b=pw>0\) when \(w>0\).
+
+Both curvature conclusions rely on independent root runs, which make \(\mathcal D_f\)
+multilinear in the failure probabilities. Write \(\ell(k)=f(m)-f(m-k)\). Conditioning on all but two roots shows that
+the mixed second partials of \(\mathcal D_f\) are expectations of the second differences
+of \(\ell\). The pure second partials vanish. Hence \(s\mapsto \mathcal D_f(sh_i)\)
+is convex for concave \(f\) and concave for convex \(f\). In the first case the
+tangent at zero gives the exact one-call price constraint \(c/b\le w e_i(R)\).
+Theorem~\ref{th:main} supplies the threshold, rigidity, and the additive gap
+multiplied by \(w\). Maximizing the least column in~\eqref{eq:best} gives \(wV_{\rm add}(G,p)\),
+including when \(w=0\). In the second case the endpoint chord makes constant
+defection binding, so the price constraint is \(c/b\le \mathcal D_f(h_i)\).
+Figure~\ref{fig:curves} shows both comparisons and the zero-price quorum.
+
+Let \(h\) be the column selected by Lemma~\ref{lem:column}, sorted in decreasing order. Along the segment from \(h\)
+to \(v_p\), conditioning on all coordinates except \(u,v\) gives the symmetric
+bilinear form \(\alpha+\beta(u+v)-\gamma uv\), \(\gamma\ge0\). Hence the partial derivatives
+decrease in coordinate order. Each derivative is at least
+\(\eta=(1-p)^{m-1}w\), by the event that every remaining root contributes.
+Summation by parts writes the directional derivative along \(v_p-h\) as the sum
+of the prefix excesses times successive derivative drops, plus the total excess
+times the last derivative. Lemma~\ref{lem:column} and integration give
+\[
+              \mathcal D_f(v_p)-\mathcal D_f(h)\ \ge\ \eta\bigl(\T-\textstyle\sum_x h_x\bigr).
+\]
+Every cycle column realizes \(v_p\). Suppose \(w>0\). Strictness in the lemma excludes
+all other routings at equality. Spending the full budget on the copying calls
+determines the honest plans as in Theorem~\ref{th:main}. Continuity of the least
+column loss on the compact set of supported routing and first-hit pairs gives
+the strict graph gap. Applying the same column bound to the adaptive matrix \(A\)
+forces that matrix onto a cycle at equality. On the cycle the constant-defection
+test must reach \(\mathcal D_f(v_p)\) in every column. Since each coordinate derivative is at
+least \(\eta>0\) when \(w>0\), any peer loss strictly below its hit would give strictly
+less benefit loss. Thus constant-defection loss, entry probability and hit coincide
+at every root, yielding the first-call laws of Proposition~\ref{prop:adaptive-rigidity}. For convex nondecreasing \(f\), \(w>0\) is equivalent to
+\(f(m)>f(0)\).
+\end{proof}
+
+\begin{figure}[htbp]
+\centering\small
+\newcommand{\curveaxes}{\put(0,0){\vector(1,0){90}}\put(0,0){\vector(0,1){68}}%
+  \put(-2,32){\line(1,0){4}}\put(-4,32){\makebox(0,0)[r]{\scriptsize \(1/2\)}}%
+  \put(0,-3){\makebox(0,0)[t]{0}}\put(72,-3){\makebox(0,0)[t]{1}}%
+  \put(95,0){\makebox(0,0){\(s\)}}\put(-2,64){\line(1,0){4}}\put(-4,64){\makebox(0,0)[r]{\scriptsize 1}}}
+\begin{minipage}{.31\linewidth}\centering
+\textbf{Concave benefit}\\
+\begin{picture}(112,82)(-10,-8)
+\curveaxes
+\put(0,0){\circle*{3}}\qbezier[22](0,0)(36,24)(72,48)
+{\thicklines\qbezier(0,0)(36,24)(72,56)}
+\end{picture}\\
+\(3s/4+s^2/8\)
+\end{minipage}\hfill
+\begin{minipage}{.31\linewidth}\centering
+\textbf{Convex benefit}\\
+\begin{picture}(112,82)(-10,-8)
+\curveaxes
+\put(72,40){\circle*{3}}\qbezier[22](0,0)(36,20)(72,40)
+{\thicklines\qbezier(0,0)(36,24)(72,40)}
+\end{picture}\\
+\(3s/4-s^2/8\)
+\end{minipage}\hfill
+\begin{minipage}{.31\linewidth}\centering
+\textbf{One-of-two quorum}\\
+\begin{picture}(112,82)(-10,-8)
+\curveaxes
+
+{\thicklines\qbezier(0,0)(36,0)(72,8)}
+\end{picture}\\
+\(s^2/8\)
+\end{minipage}
+\caption{Benefit loss \(\mathcal D_f(sh_i)\) on the three-player copy cycle at \(p=1/2\),
+with the same axes in all panels. The benefit values \((f(0),f(1),f(2))\) are
+\((0,2,3)\), \((0,0,1)\), and \((0,1,1)\), respectively.
+The price is the largest slope of a line through the origin lying below the curve.
+A concave benefit gives a convex loss curve on the left. Its dotted tangent has slope \(3/4\); the dotted endpoint chord in the
+center has slope \(5/8\). On the right the tangent is the horizontal axis.}
+\label{fig:curves}
+\end{figure}
+
+\begin{corollary}[Unanimity and random spoilage]\label{th:unanimity}
+Suppose that each missing peer independently spoils provision with probability
+\(\lambda\in(0,1]\), so \(f(j)=(1-\lambda)^{m-j}\). With independent root runs,
+the sharp universal price is
+\[
+ U_\lambda=1-\prod_{d=1}^m(1-\lambda p^d).
+\]
+At that price the all-honest expected matrix is supported on a full-budget spanning cycle and the first-call laws
+hold in all-honest play. The whole plan distribution is determined for one-call
+profiles. On a graph of circumference at most \(L<n\), the price is at most
+\(1-(1-U_\lambda)\exp(\lambda\Delta_{n,L}(p))\).
+Unanimity of the other players is the case \(\lambda=1\).
+\end{corollary}
+\begin{proof}
+Theorem~\ref{th:symmetric} applies since the increments are nondecreasing and
+\(w=\lambda>0\). The independent-root endpoint loss is
+\(1-\prod_{x\ne i}(1-\lambda H^A_{xi})\). For the gap, apply the row-sum
+argument of Theorem~\ref{th:convex} to
+\(g(u)=-\log(1-\lambda u)\), using \(g(u)\ge\lambda u\).
+Some column has log sum at most \(C_g-\lambda(\T-\overline e(A))\).
+Apply \(v\mapsto1-e^{-v}\) and Proposition~\ref{prop:gap}.
+\end{proof}
+
+Suppose player \(i\) receives the benefit \(b\) only when \emph{every other} root
+contributes, and still pays \(c\) for its own contribution.
+This is Hirshleifer's weakest-link public good applied to the other players' binary
+contributions \cite{hirshleifer}. Palfrey and Rosenthal study the provision of a
+discrete public good when enough players make a fixed contribution \cite{palfrey}.
+If provision also required \(i\)'s contribution,
+defecting would forfeit \(b\) directly, and unconditional cooperation would already
+sustain every \(c/b\le1\) on every graph. With only the others counted, the relevant
+column statistic is the probability of losing at least one other contributor.
+Unlike the additive price, this price depends on independence across roots.
+Correlated actions with the same marginals can give a different unanimity probability.
+
+With three players and \(p=1/2\), unanimity gives \(U_1=5/8\) on the copy cycle. Uniform routing
+on the same triangle gives each other root a hit probability of \(1/3\) and
+hence a price of \(1-(2/3)^2=5/9\).
+
+For any fully cooperating adaptive profile, the exact Bernoulli test reads
+\(\prod_{x\ne i}(1-d_{xi}(q))\le 1-(c/b)q\) for every \(i,q\). At the unanimity
+threshold the test can have slack at intermediate \(q\). For example, on the complete triangle choose a cycle
+at \(p=1/2\). On a defecting reply a player usually defects, but with probability
+\(\delta=0.1\) it calls both peers and contributes only if both contribute. The two
+calls use fresh coins. Write \(v,u\) for the losses at distances one and two from
+the replacement. Ordinary calls give \(v\le pq,\ u\le pv\). Each attempted recovery
+requires a fresh contributing reply from the replacement, so
+\(v\ge pq(1-\delta(1-q))\) and \(u\ge p^2q(1-\delta(1-q))^2\).
+Consequently \(u+v-uv\ge(5/8)q+(1/8-\delta)q(1-q)\), sufficient for unanimity.
+At \(q=1/2\) recovery has positive probability, so \(u+v<3q/4\).
+Thus this profile passes unanimity Nash at \(5/8\) and fails additive
+Nash at \(3/4\). It also passes the additive test at the common price \(5/8\),
+since \(u+v\ge u+v-uv\).
+
+\begin{corollary}[Peer and inclusive quorums]\label{cor:quorums}
+A quorum of at most \(n-2\) peers has price zero on every graph.
+When the beneficiary counts toward the quorum, the price is zero through
+\(k=n-1\), and exactly one at \(k=n\).
+\end{corollary}
+\begin{proof}
+A quorum of \(k\le n-2\) other contributors has \(w=0\) and price zero on
+every graph. Under a rare Bernoulli defection of rate \(s\), loss of provision
+requires two failures, of joint probability at most \(s^2\) per pair, while
+the cost saving is \(cs\). Requiring all \(n-1\) peers gives the positive
+price in Corollary~\ref{th:unanimity}. When the beneficiary also counts,
+the pair argument applies through \(k=n-1\). At \(k=n\) defection forfeits
+the benefit directly, and unconditional cooperation attains the sharp ratio
+one on every graph.
+\end{proof}
+
+\begin{proposition}[An interior binding rate and a better split routing]\label{prop:mixed}
+On the directed four-cycle at \(p=1/2\), every \(0<t<1\) is the unique binding
+rate for some common monotone benefit. At \(t=1/2\) the graph price is \(105/128\).
+On the complete loopless four-player graph at \(p=1/10\), a common monotone
+benefit admits a split routing with price above \(0.11045\), while every
+full-budget spanning copy cycle has price \(0.110445\). Every optimizing
+adaptive profile has a row of its expected matrix with two positive entries.
+\end{proposition}
+\begin{proof}
+Take \(f=(0,K-1,K-1,K)\), \(K\ge1\). The losses on zero through three failures
+are \(0,1,1,K\). If \(e_j\) is the \(j\)th elementary symmetric sum of the
+three hit probabilities, then \(B_f(h,s)=e_1-e_2s+Ke_3s^2\).
+On the half-budget cycle these coefficients before multiplication by \(K\)
+are \(7/8,7/32,1/64\). With \(K=7/t\) the normalized loss equals
+\[
+ 7/8-7t/64+\frac7{64t}(s-t)^2 .
+\]
+On the bare cycle the full-budget routing dominates every feasible routing
+entry by entry, so Theorem~\ref{th:all-prices} gives the same graph price.
+
+For the split take \(K=555\). Each vertex \(x\) calls \(x+1\bmod4\) with
+probability \(u=99/1000\) or \(x+2\bmod4\) with \(v=1/1000\), copying the
+answer. The three hit probabilities satisfy \(a=u+vd,\ h=ua+v,\ d=uh+va\).
+Their common denominator is \(10100901\), with numerators \(1000001,109101,11801\),
+respectively. Completing the square bounds the normalized loss below by
+\[
+ e_1-\frac{e_2^2}{2220e_3}
+ =\frac{3188896141949480289627851}{28870949358194685494198220}>0.11045 .
+\]
+On a full-budget spanning cycle substitution of \((p,p^2,p^3)\) gives
+the minimum \(22089/200000\) at \(s=1\). More generally, suppose each row
+has at most one positive successor. Positive price requires an incoming edge at
+each vertex, since an unqueried target loses no peer contribution. Counting edges
+forces exactly one incoming and one outgoing edge per vertex, hence a cycle cover.
+For a target on a cycle of length \(k\), the other vertices of that cycle hit
+with probabilities at most \(p,p^2,\ldots,p^{k-1}\) in predecessor order; the
+other cycles never hit it. Thus even sub-budget cycles are bounded by the
+full spanning vector after sorting and padding with zeros. Monotonicity gives the
+same upper bound at \(s=1\). The formal four-vertex certificate checks the fixed
+point and this ceiling over all successor maps. The transfer theorem applies it to
+the expected matrix of every adaptive optimizer. The split displayed above
+certifies the strict comparison without assuming it maximizes the price.
+\end{proof}
+
+\paragraph{Which sets of rates can bind?}
+For \(m\) positive peer hits, Lean proves that every polynomial of degree
+at most \(m-1\), up to an additive constant, is the normalized loss of a
+monotone count benefit. Indeed, for the number \(K\) of independent failures,
+\(\mathbb E\binom Kd=s^d e_d(h)\), where \(e_d(h)>0\) for \(1\le d\le m\).
+Expand the desired loss in these binomial count functions and add a sufficiently
+large linear count loss to make it increasing on the attainable counts.
+The linear term shifts the entire normalized curve by a constant.
+
+On a bare \(n\)-cycle the full-budget routing maximizes all hits. Consequently,
+in prose, a nonconstant incentive curve can have exactly the prescribed nonempty
+set of binding rates \(E\subset[0,1]\) iff \(2|E\cap(0,1)|+|E\cap\{0,1\}|\le n-2\).
+An interior minimum has even multiplicity after subtracting the minimum value.
+Conversely multiply the squared interior factors by \(s\) and \(1-s\) for the
+respective endpoints present in \(E\), and apply the polynomial realization.
+The constant curve binds at every rate, including the limiting rate zero.
+
+Symmetry matters as well. On a triangle with different pivotal contributors
+for different beneficiaries, mixed routing can sustain \(p/(2-p)\), strictly
+above the cycle price \(p^2\) (Appendix~\ref{app:asym}).
+
+\begin{theorem}[Asymmetric benefits and individual budgets]\label{th:set-prices}
+Let \(\ell_i(J)\) be player \(i\)'s loss of benefit when precisely the set \(J\)
+fails to contribute. Assume each \(\ell_i\) is nondecreasing under inclusion
+and \(\ell_i(\varnothing)=0\). Give each player a cost \(c_i\) and an expected
+direct-call cap \(p_x\in[0,1)\). Full cooperation in program Nash equilibrium
+is attainable iff there is a supported matrix \(A\) with row sums at most
+\(p_x\) such that, for every \(i\) and \(0\le s\le1\),
+\[
+ c_i s\le \mathbb E\,\ell_i(J),\qquad
+ \Pr(x\in J)=sH^A_{xi}\quad\text{independently over }x.
+\]
+A copy policy on that matrix attains the entire cost vector. Some strictly
+positive common cost is attainable iff for every \(i\) a voter \(x\) with
+\(\ell_i(\{x\})>0\) can reach \(i\) along arcs whose callers have positive
+budgets. The path can have length zero when the player counts itself.
+\end{theorem}
+\begin{proof}
+The independent expectation is Owen's multilinear extension of the missing-set
+loss evaluated at the vector of missing probabilities \cite{owen}.
+Enclose the finitely many caps in a common \(p<1\). The adaptive loss bound,
+coordinatewise monotonicity of the independent expectation, and exact thinning
+under copying give the first assertion. For the second, the derivative at zero
+is \(\sum_x H^A_{xi}\ell_i(\{x\})\). A positive price requires a positive term.
+Conversely place positive mass on every allowed arc with positive caller cap.
+A pivotal voter then guarantees expected loss at least
+\(sH^A_{xi}\ell_i(\{x\})\); the minimum of these positive guarantees works
+for all players. These assertions are verified in Lean.
+\end{proof}
+
+\section{Four-player census and certified price intervals}\label{sec:census}
+
+We fix \(p=1/2\), take \(b=1\) as the unit of payoff, and exclude self-loops for the
+enumeration. For the price calculation a self-loop of weight \(\theta\) can be removed:
+divide the other entries of its row by \(1-\theta\). Equation~\eqref{eq:hit} gives the
+same first hits, and the new row sum is at most \((p-\theta)/(1-\theta)\le p\).
+Figure~\ref{fig:networks} gives two fixed routings and the highest-priced maximal non-Hamiltonian class.
+
+There are \(2^{12}=4096\) labelled loopless digraphs on four vertices and six possible
+spanning directed cycles. Lean checks that the cycle test recognizes Hamiltonicity
+and that precisely 1,194 masks pass it. Each has price \(7/8\) by Theorem~\ref{th:main}.
+For the other 2,902 masks, Lean checks the stronger upper bound \(0.58661\).
+The independent Python enumeration finds 74 labelled maximal non-Hamiltonian masks
+in seven isomorphism classes. The formal upper bound uses a checked inclusion of each
+negative mask in a relabelling of one of the seven representatives. Adding edges can
+only enlarge the feasible set.
+
+Table~\ref{tab:gaps} gives kernel-checked bounds on the optimum~\eqref{eq:best} over
+real routings. Corollary~\ref{cor:branch} makes them bounds on the best adaptive price
+as well. By Theorem~\ref{th:symmetric}, scaling both endpoints by \(w\) gives bounds
+for every discretely concave benefit. The mask bits encode non-loop arcs in lexicographic order, starting at
+\(0\to1\). Lower endpoints are rounded down and upper endpoints are exact. The
+unique maximizing maximal class is \texttt{2fd} because its lower bound exceeds all
+six other upper bounds. Even there the gap from \(7/8\) is at least \(0.28839\).
+Proposition~\ref{prop:gap} guarantees \(3/64\) already with \(L=3\).
+For \texttt{1ff} the three vertices other than the sink give the cut bound \(3/4\).
+
+\begin{table}[ht]
+\centering
+\caption{Certified bounds on the best sustainable ratios at \(p=1/2\). Neighbor lists are in vertex order.
+The gap column gives a lower bound on the difference from the cycle price of \(7/8\).}\label{tab:gaps}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Mask & Out-neighbors & Lower & Upper & Gap\\
+\midrule
+\texttt{1ff} & \(123/023/013/\varnothing\) & .54175 & .54176 & .33324\\
+\texttt{27f} & \(123/023/0/0\) & .58322 & .58323 & .29177\\
+\texttt{2df} & \(123/02/01/0\) & .55160 & .55161 & .32339\\
+\texttt{2fd} & \(13/023/01/0\) & .58660 & .58661 & .28839\\
+\texttt{36f} & \(123/03/03/0\) & .53230 & .53231 & .34269\\
+\texttt{3fc} & \(3/023/013/0\) & .50000 & .50000 & .37500\\
+\texttt{7ed} & \(13/03/013/01\) & .00000 & .00000 & .87500\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The two degenerate intervals have direct explanations. In \texttt{3fc} a pair
+with no incoming edges gives an upper bound of \(1/2\), attained by two disjoint
+copy pairs. In \texttt{7ed} vertex 2 has indegree zero, so its exposure is zero.
+Appendix~\ref{app:certificates} explains how the certificates verify the remaining intervals.
+
+\section{Formalization and scope}\label{sec:formal}
+
+The machine defines eventual action masses from finite executions. The matrix theory
+defines each first-hit column by its discounted fixed-point equation. Proposition~\ref{prop:prop}
+connects the two, deriving payoffs from the replacement's return law under the entire
+replaced profile. Independent root runs are a modeling choice for joint benefits, as are
+the call budgets and the convention that a divergent root misses its contribution.
+The one-call and expected budgets, plan probabilities, costs and benefits are real.
+Attainment means existence of a mathematical probability kernel. An effective machine
+sampling fair bits and almost surely deciding whether to call could realize an
+exact call probability only if it were computable: enumerating the finite prefixes
+ending in each decision approximates both complementary probabilities from below.
+
+Table~\ref{tab:decl} in Appendix~\ref{app:audit} lists the 169 audited declarations by result. The core import omits the census and worked examples; the optional module
+\texttt{ProgramEquilibrium.Certificates} exports them. The build
+pins Lean 4.36.0 and Mathlib. Every audited proof uses at most propositional
+extensionality, classical choice and quotient soundness. The audit includes the
+adaptive transfer and exact Bernoulli test, the equality and first-call laws, and the
+finite-graph certificates. For the examples it covers the replacement incentives
+of the retry and recovery programs, the occupation and detection probabilities on
+the branching triangle, and the prices in Appendix~\ref{app:examples}.
+
+The companion artifact includes the LaTeX source, a single verification script, and
+all code and certificates for the formal results and examples indexed in Appendix~\ref{app:audit}. Its designated release tag is
+\href{https://github.com/abenenson/program-equilibrium/tree/v1.0.0}{\texttt{v1.0.0}}
+at \url{https://github.com/abenenson/program-equilibrium}.
+
+\paragraph{Written proposition (undecidability of an exact comparison).}
+Even on two vertices with \(p=c/b=1/2\), deciding one specified Bernoulli payoff
+comparison of a computably described profile would decide nonhalting. Start from
+the reciprocal copy policy. Modify one player only after a defecting reply:
+draw an independent geometric time limit with unbounded support, run a supplied
+deterministic machine for that many steps, and contribute exactly if it has halted.
+This local computation terminates almost surely and leaves all-honest play unchanged.
+Let \(\alpha\) be its conditional probability of contributing after \(\D\).
+The other player's fair replacement saves \(c/2\) and loses benefit
+\(bp(1-\alpha)/2\), a net gain \(bp\alpha/2\). The comparison holds exactly
+when the machine never halts. In that case the modified player has the copy
+return law even off path, so the equilibrium itself is preserved.
+
+\subsection{Graph prices and open questions}
+
+\paragraph{Mixed curvature.}
+Theorem~\ref{th:all-prices} gives the exact variational price for all monotone
+count benefits. Proposition~\ref{prop:mixed} shows that every interior rate
+can bind and that cycles can lose even with symmetry and equal budgets.
+Which graph structures determine the maximizing routing, and how does its support
+change as the marginal benefits or budget vary?
+
+\paragraph{The graph-specific price.}\label{sec:regimes}
+For fixed \(p\), deciding whether \(V_{\rm add}(G,p)=T_n(p)\) is exactly directed
+Hamiltonicity. For small budgets a flow computation gives the leading term.
+Remove self-loops by the hit-preserving row rescaling of Section~\ref{sec:census}. For \(x\ne i\),
+\(A_{xi}\le H^A_{xi}\le A_{xi}+p^2\): any hit after a missed direct call
+requires surviving two steps. After dividing by \(p\), the error in each
+exposure is at most \((n-1)p\). Maximizing the minimum incoming mass under unit
+row capacities is a bipartite flow problem. Demand \(t\) at each target is
+feasible precisely when \(t|S|\le|N^-(S)|\) for each nonempty target set \(S\),
+where \(N^-(S)\) consists of callers with a non-self arc into \(S\). Lean verifies the
+limit and its cut expression. At the minimum cut ratio \(a/b\), match \(a\)
+copies of each target to \(b\) copies of each eligible caller by Hall's theorem.
+Dividing the assigned counts by \(b\) realizes that ratio.
+\[
+  \lim_{p\downarrow0}V_{\rm add}(G,p)/p=\min_{\varnothing\ne S\subseteq V}
+  |\{x:\exists i\in S,\ x\ne i,\ x\to i\}|/|S|.
+\]
+More generally, Lean proves that optimizing first hits truncated after \(t\)
+calls gives a lower graph price with error at most \((n-1)p^{t+1}\).
+
+\begin{proposition}[The patient-budget limit]\label{prop:patient}
+For \(n\ge2\), \(V_{\rm add}(G,p)\to n-1\) as \(p\uparrow1\) if and only if \(G\) is
+strongly connected.
+\end{proposition}
+\begin{proof}
+Without strong connectivity a proper source cut gives a limiting upper bound
+at most \(n-2\). Otherwise take a stochastic matrix \(W\) positive on every
+edge. The half-budget hits \(h_{xi}=H^{W/2}_{xi}\) are all positive; let
+\(K=2/\min_{x,i}h_{xi}\). Fix \(i\) and \(3/4\le p<1\). The vector
+\(u_x=1-K(1-p)(1-h_{xi})\) equals one at \(i\). Elsewhere \(Wh=2h\)
+for this column. Subtracting \(u_x\) from \((pWu)_x\) gives
+\((1-p)[-1+K(1-p)+(2p-1)Kh_{xi}]\ge0\).
+Iteration of the contracting hit equation thus gives \(H^{pW}_{xi}\ge u_x
+\ge 1-K(1-p)\). Sum over other roots and squeeze between this lower bound
+times \(n-1\) and \(T_n(p)\).
+\end{proof}
+At \(p=0\) the only feasible matrix is zero. At \(p=1\) the hit equation
+can have several solutions on a closed class away from its target. The
+library therefore bundles the strict inequalities in its routing type and
+states both regime results as one-sided limits.
+
+\begin{proposition}[Three-player circumference extremum]\label{prop:tri-max}
+Among all three-player graphs without a spanning cycle, the sharp additive price is
+\[
+ \max\left\{\frac{p(1+p)}{2-p^2},\ \frac{3-\sqrt{9-8p}}2\right\}.
+\]
+\end{proposition}
+\begin{proof}
+Delete self-loops without changing hits. A loopless graph missing both directed
+triangles either has a source of zero exposure, lies in a bidirected path, or
+lies in a source pair with a common sink. On the path both leaves can spend \(p\) on the center by monotonicity.
+With central weights \(u,p-u\), the exposures are \(2p,F(u),F(p-u)\),
+where \(F(u)=(1+p)u/(1-p^2+pu)\) by the hit equation. Its derivative
+\((1+p)(1-p^2)/(1-p^2+pu)^2\) is positive, so equal splitting maximizes
+the lesser leaf exposure. In the pair each cross-weight must be at
+least the proposed price \(r\). Each member's sink-hit probability therefore
+satisfies \(h_x\le p-r+rh_y\). Summing gives \(r(1-r)\le2(p-r)\).
+Equality is attained with cross-weights \(r\), the remaining budgets going to
+the sink. These calculations and the exhaustion of topologies are verified in Lean.
+\end{proof}
+\paragraph{Three-player crossover and asymptotic gap interval (written consequences).}
+Comparing the two Lean formulas gives a change of maximizing topology.
+At zero the source-pair and path prices have right derivatives \(2/3\) and
+\(1/2\), respectively, so the source pair wins for sufficiently small positive
+budgets. At \(p=1/2\) the path price \(3/7\) exceeds the source-pair price
+\((3-\sqrt{5})/2\). More precisely the prices cross once: substituting the path price
+in the quadratic for the pair leaves a numerator
+\(p(p-1)(2p^3+6p^2+3p-2)\), whose cubic factor increases from negative
+to positive. For larger \(n\) the exact extremum at specified circumference
+and the exponential rate of \(\gamma_n(p)\) remain open. The two-cycle bounds
+put any limiting \(n\)th root of \(\gamma_n(p)\) between \(p\) and \(\sqrt p\).
+
+\appendix
+\section{Examples on three-player networks}\label{app:examples}
+
+\subsection{Unequal budgets can require randomized routing}
+
+In the unequal-budget model, each honest invocation at \(x\) draws a one-call
+plan whose total probability of calling, over the draw, is at most \(p_x\).
+
+\begin{proposition}\label{prop:weakcaller}
+For additive benefits on the complete loopless triangle, give the three vertices
+call budgets \(1/16,1/2,1/2\), respectively. The best sustainable price among
+plans with at most one possible successor per row is \(3/32\). A randomized
+copy routing sustains \(1/4\).
+\end{proposition}
+
+\begin{proof}
+For a positive price every vertex must have an incoming copy edge. With at most
+one successor per row there are at most three edges. Thus the successor map must
+be a permutation, and the absence of loops makes it a three-cycle. Filling the
+individual row budgets can only increase first-hit probabilities. At full budget
+the weak caller's successor has exposure \(1/16+(1/2)(1/16)=3/32\).
+Each of the other two vertices receives at least \(1/2\) from its immediate
+predecessor. Equation~\eqref{eq:incentive} gives the claimed optimum.
+
+Now let the weak vertex always contribute. Each strong vertex calls each of its
+peers with probability \(1/4\), copies the answer, and otherwise contributes.
+From either strong root the probability of reaching the weak vertex solves
+\(h=1/4+h/4\), giving total exposure \(2/3\). A strong target receives \(1/4\)
+from the other strong vertex and zero from the weak vertex. The three exposures
+are therefore \((2/3,1/4,1/4)\). The least exposure is \(1/4>3/32\). Applying~\eqref{eq:incentive} with
+common upper budget \(1/2\) and the three individual row bounds proves the
+program-equilibrium price claims against every replacement.
+\end{proof}
+
+\subsection{Different pivotal contributors}\label{app:asym}
+On the complete triangle let player 0 benefit only from player 1's contribution,
+and let players 1 and 2 benefit only from player 0's. Let 1 call 0 and 2 call 1,
+each with probability \(p\). Player 0 calls 1 with probability
+\(\alpha=p(1-p)/(2-p)\) and 2 with probability \(p-\alpha\). Everyone copies
+the reply or contributes if no call is made. The three relevant hits are
+\[
+ H_{10}=p,\quad H_{01}=\alpha+(p-\alpha)p=p/(2-p),\quad
+ H_{02}=(p-\alpha)/(1-\alpha p)\ge p/(2-p).
+\]
+The single pivotal root determines each incentive by Proposition~\ref{prop:prop}.
+The least of these hits is \(p/(2-p)\), the exact price of this policy. If player 0
+has only one possible successor, it needs at least two calls to reach one of players
+1 and 2. That player's pivotal hit is at most \(p^2\). This bounds every spanning
+cycle strictly below the split policy for \(0<p<1\).
+
+\subsection{A branching triangle}\label{app:branching}
+
+A branching policy can spend the entire budget in Corollary~\ref{cor:branch} and fall short of the cycle price.
+Arrange three players cyclically. With probability \(a\) a player calls just its
+successor, with probability \(s\) it calls both peers, and otherwise it contributes.
+It returns the conjunction of all replies and waits for all selected calls. Take \(a+2s=p\).
+Let \(v_x\) denote the probability of contribution in honest play, or the probability
+of returning either action after one constant defection. In both cases an honest root
+with successor \(y\) and remaining peer \(z\) satisfies
+\(v_x=1-a-s+a v_y+s v_yv_z\). Since \(1-v_yv_z\le(1-v_y)+(1-v_z)\)
+and the constant defector always returns, the largest deficit \(M=\max_x(1-v_x)\)
+satisfies \(M\le pM\). In honest play all roots contribute and each issues exactly
+\(p\) calls in expectation. After constant defection every root terminates.
+The immediate predecessor detects the defector with probability
+\(a+s\). The other honest vertex detects it by a two-peer draw or by a single call to
+that predecessor, with probability \(s+a(a+s)\). The sum bounds the cost saving
+that constant defection can deter. Additive Nash therefore requires
+\[
+                 c/b\le p+a(a+s)<p+p^2\qquad(s>0).
+\]
+For this policy the two-peer branch spends some of its budget reaching a player whose
+defection the other branch of the call tree can already detect.
+
+\section{Four-player price certificates}\label{app:certificates}
+
+For each lower bound the certificate specifies all call probabilities in millionths,
+solves~\eqref{eq:hit} by rational elimination, and substitutes each solution back into
+its linear equations. Its minimum column exposure is attainable by a copy policy.
+For example, in \texttt{1ff} take the internal cycle \(0\to2\to1\to0\).
+At each of those vertices assign probability \(a=389808/10^6\) to the internal
+successor and \(s=110192/10^6\) to vertex 3. The latter always stops. Each internal
+target has exposure \(a+a^2\), whereas each internal starting vertex reaches 3 with
+probability \(s/(1-a)\). The smaller of \(a+a^2\) and \(3s/(1-a)\) is \(20661/38137\),
+above the stated lower endpoint.
+
+\paragraph{Refined upper certificate.}
+Every substochastic routing is dominated entrywise by one that fills each nonempty
+row to \(p\), and first hits are monotone in the entries. Thus the upper test ranges
+over a product of row simplices. For an upper endpoint \(u\) we therefore keep the
+common row choice and test all four incentive inequalities together. Let \(Q_{-i,-i}\)
+denote the principal matrix deleting vertex \(i\), and put
+\[
+ D_i(Q)=\det(I-Q_{-i,-i}),\qquad
+ F_i(Q)=D_i(Q)\bigl(e_i(Q)-u\bigr).
+\]
+The determinant is positive throughout the row domain. Indeed,
+\(I-sQ_{-i,-i}\) is invertible for \(0\le s\le1\) by its convergent Neumann series,
+and its real determinant is continuous and equals one at zero. Each \(F_i\) is affine
+in each row separately. To see this, write the non-target system as
+\[
+ (I-Q_{-i,-i})\,H_{-i,i}=Q_{-i,i}.
+\]
+Cramer's rule expresses \(D_i e_i\) as a sum of determinants whose rows are affine in
+the corresponding rows of \(Q\). The target row does not appear. Subtracting \(uD_i\)
+preserves the same property.
+
+Given a cell that is a product of row simplices, compute the four-vector of residuals
+at every product vertex \(v\). A nonzero \(\lambda\ge0\) satisfying
+\[
+               \sum_i\lambda_i F_i(v)\le0\quad\text{for every vertex }v
+\]
+certifies the whole cell. Repeated barycentric interpolation, one row at a time,
+gives the same inequality at every interior routing. If a routing had all exposures
+strictly above \(u\), every residual would be positive, a contradiction. This argument
+also proves weak upper bounds at exact optima. Seeking one bad column at every vertex
+without finding a common inequality would fail to justify interpolation.
+
+The certificate search normalizes \(\sum_i\lambda_i=1\), eliminates the fourth weight, and solves
+linear feasibility over the rationals in three variables. It checks the resulting
+separator at every vertex after clearing denominators. If no separator is found it
+bisects a row simplex by replacing one or the other of two endpoints with their midpoint.
+The two children cover the parent by comparison of those endpoints' barycentric weights. On the new edge point the residual is the arithmetic
+mean of its endpoint residuals, so one integer addition per coordinate suffices after
+doubling the common scale. The recursion checks both children and stops only at certified
+cells. For the five nontrivial upper endpoints the kernel checks both the initial integer
+residuals against the rational systems and every separator after replaying the splits.
+The five trees have 68, 1, 105, 44, and 45 leaves in table order. The Python cross-check
+also gives a one-leaf certificate for each of the two prices proved by cuts in Lean.
+
+\clearpage
+\section{Lean declarations by result}\label{app:audit}
+
+Table~\ref{tab:decl} lists each declaration relative to the \texttt{ProgramEquilibrium}
+namespace. The verification script matches the table to the axiom reports from
+\href{https://github.com/abenenson/program-equilibrium/blob/v1.0.0/Verify.lean}{\texttt{Verify.lean}}.
+
+\begingroup
+\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.33\linewidth}>{\raggedright\arraybackslash}p{\dimexpr.67\linewidth-2\tabcolsep\relax}@{}}
+\caption{Results and their audited Lean declarations.}\label{tab:decl}\\
+\toprule
+Result & Declaration\\
+\midrule
+\endfirsthead
+\toprule Result & Declaration (continued)\\ \midrule
+\endhead
+\bottomrule
+\endfoot
+Theorem~\ref{th:main} &
+  \texttt{extremal},
+  \texttt{Sustains.cost\_le\_circumference\_gap},
+  \texttt{Sustains.cost\_le\_threshold},
+  \texttt{sustains\_at\_threshold\_iff},
+  \texttt{sustains\_copy\_cycle},
+  \texttt{strict\_gap},
+  \texttt{call\_network\_theorem}\\
+Three- and four-player routings &
+  \texttt{Examples.triangle\_equilibrium},
+  \texttt{Routing.uniform\_triangle\_exposure},
+  \texttt{Routing.uniform\_four\_exposure}\\
+Lemma~\ref{lem:return}, Proposition~\ref{prop:prop} &
+  \texttt{result\_mass\_graft},
+  \texttt{subcall\_mass\_eq\_mass},
+  \texttt{divergence\_replace\_eq\_first\_hit},
+  \texttt{prob\_false\_replace\_eq\_first\_hit},
+  \texttt{admissibility}\\
+Additive deviation formula &
+  \texttt{gain\_eq\_exposures},
+  \texttt{marginal\_reduction}\\
+Lemma~\ref{lem:coverage} &
+  \texttt{Routing.sum\_exposure\_eq\_iff\_on\_cycle},
+  \texttt{Routing.exists\_critical\_routing\_iff},
+  \texttt{Routing.inward\_star\_exposure}\\
+Proposition~\ref{prop:gap} &
+  \texttt{Routing.mean\_exposure\_le\_circumference\_gap},
+  \texttt{Routing.mean\_exposure\_le\_orbit\_gap},
+  \texttt{Routing.cycle\_length\_bound\_of\_nonham},
+  \texttt{Routing.circumference\_gap\_ge},
+  \texttt{Routing.four\_circumference\_gap},
+  \texttt{graph\_price\_le\_circumference\_gap}\\
+Two disjoint cycles and the gap & \texttt{Routing.two\_cycles\_price}\\\\
+Mean deficit and source cuts &
+  \texttt{Routing.mean\_exposure\_le\_sub\_gap},
+  \texttt{Sustains.cost\_le\_sub\_gap},
+  \texttt{Routing.price\_le\_of\_cut},
+  \texttt{Sustains.cost\_le\_of\_not\_strongly\_connected}\\
+Theorem~\ref{th:transfer} &
+  \texttt{adaptive\_copy\_dominates},
+  \texttt{adaptive\_benefit\_prices\_iff},
+  \texttt{adaptive\_benefit\_iff\_payoff},
+  \texttt{AdaptiveBenefit.thinning}\\
+Entry probabilities and direct calls &
+  \texttt{entry\_prob\_replace},
+  \texttt{sub\_entry\_by\_with\_callers},
+  \texttt{direct\_occupation\_step},
+  \texttt{entry\_le\_direct\_calls},
+  \texttt{entry\_le\_first\_hit},
+  \texttt{gain\_defect\_ge\_entry}\\
+Corollary~\ref{cor:branch} and graph optima &
+  \texttt{adaptive\_price\_bound},
+  \texttt{adaptive\_unanimity\_bound},
+  \texttt{adaptive\_graph\_bounds},
+  \texttt{adaptive\_graph\_optima\_real},
+  \texttt{adaptive\_graph\_price\_attained},
+  \texttt{adaptive\_unanimity\_price\_attained}\\
+Adaptive circumference and cut bounds &
+  \texttt{adaptive\_circumference\_prices},
+  \texttt{adaptive\_cost\_le\_sub\_gap},
+  \texttt{adaptive\_cost\_le\_of\_cut}\\
+Proposition~\ref{prop:adaptive-rigidity} &
+  \texttt{adaptive\_additive\_rigidity},
+  \texttt{adaptive\_additive\_behavior},
+  \texttt{adaptive\_behavior\_of\_saturation}\\
+First-call laws and examples &
+  \texttt{first\_call\_add\_later\_le},
+  \texttt{single\_call\_of\_later\_zero},
+  \texttt{loss\_after\_c\_eq\_zero},
+  \texttt{AdaptiveExample.calls},
+  \texttt{RetryExample.retry\_counterexample}\\
+Theorem~\ref{th:bernoulli} &
+  \texttt{benefit\_iff\_bernoulli},
+  \texttt{oracle\_substitution},
+  \texttt{bernoulli\_dominates},
+  \texttt{nash\_iff\_bernoulli},
+  \texttt{unanimity\_nash\_iff\_bernoulli}\\
+Theorem~\ref{th:fair} and Corollary~\ref{cor:single} &
+  \texttt{adaptive\_two\_tests\_iff},
+  \texttt{adaptive\_interior\_test\_iff},
+  \texttt{adaptive\_single\_test\_iff},
+  \texttt{interior\_loss\_transfer},
+  \texttt{entry\_eq\_hit\_of\_fair\_loss},
+  \texttt{binding\_interior\_loss},
+  \texttt{binding\_fair\_loss},
+  \texttt{adaptive\_binding\_tests\_iff},
+  \texttt{adaptive\_binding\_interior\_tests\_iff},
+  \texttt{adaptive\_fair\_coin\_iff},
+  \texttt{adaptive\_loss\_le\_scaled\_hit},
+  \texttt{fair\_test\_transfer},
+  \texttt{adaptive\_additive\_at\_threshold\_iff}\\
+Lemma~\ref{lem:column} &
+  \texttt{Routing.exists\_column\_prefix\_le},
+  \texttt{Routing.exists\_strict\_column},
+  \texttt{Routing.coverage\_le\_off\_diagonal}\\
+Theorem~\ref{th:convex} &
+  \texttt{Routing.exists\_common\_aggregate\_le},
+  \texttt{Routing.critical\_aggregate\_iff},
+  \texttt{Routing.exists\_aggregate\_le},
+  \texttt{Routing.additive\_critical\_iff},
+  \texttt{Routing.FlatTransform.equality\_without\_cycle}\\
+Theorem~\ref{th:all-prices} &
+  \texttt{adaptive\_monotone\_graph\_price},
+  \texttt{sustains\_benefit\_iff\_payoff},
+  \texttt{sustains\_benefit\_iff\_thinning}\\
+Theorem~\ref{th:symmetric}, concave benefits &
+  \texttt{adaptive\_concave\_graph\_price\_iff},
+  \texttt{adaptive\_marginal\_ceiling},
+  \texttt{adaptive\_marginal\_circumference\_gap},
+  \texttt{submodular\_price},
+  \texttt{convex\_on\_thinned\_loss}\\
+Theorem~\ref{th:symmetric}, convex benefits &
+  \texttt{adaptive\_convex\_graph\_price\_iff},
+  \texttt{adaptive\_supermodular\_ceiling},
+  \texttt{adaptive\_supermodular\_gap},
+  \texttt{adaptive\_curvature\_cycle},
+  \texttt{Routing.column\_loss\_deficit}\\
+Convexity and equality &
+  \texttt{concave\_on\_thinned\_loss},
+  \texttt{sustains\_benefit\_supermodular\_iff},
+  \texttt{sustains\_benefit\_supermodular\_copy\_cycle},
+  \texttt{SustainsBenefit.supermodular\_ceiling},
+  \texttt{supermodular\_at\_threshold\_iff},
+  \texttt{supermodular\_strict\_gap}\\
+Adaptive equality and loss curves &
+  \texttt{adaptive\_supermodular\_saturation},
+  \texttt{adaptive\_supermodular\_behavior},
+  \texttt{positive\_top\_iff\_nonconstant},
+  \texttt{Routing.triangle\_loss\_curves}\\
+Corollary~\ref{th:unanimity}, spoilage &
+  \texttt{SustainsBenefit.spoilage\_ceiling},
+  \texttt{spoilage\_at\_threshold\_iff},
+  \texttt{Routing.critical\_spoilage\_iff},
+  \texttt{adaptive\_spoilage\_gap\_of\_deficit}\\
+Unanimity incentives and price &
+  \texttt{joint\_mass\_eq\_prod},
+  \texttt{sustains\_unanimity\_iff},
+  \texttt{SustainsUnanimity.cost\_le\_threshold},
+  \texttt{sustains\_unanimity\_copy\_cycle},
+  \texttt{sustains\_unanimity\_at\_threshold\_iff},
+  \texttt{unanimity\_strict\_gap}\\
+Adaptive unanimity and examples &
+  \texttt{adaptive\_unanimity\_rigidity},
+  \texttt{adaptive\_unanimity\_behavior},
+  \texttt{adaptive\_unanimity\_explicit\_gap},
+  \texttt{Routing.uniform\_triangle\_unanimity},
+  \texttt{TriangleRecovery.triangle\_separation}\\
+Zero prices &
+  \texttt{missing\_mean\_le\_quadratic},
+  \texttt{zero\_on\_every\_graph\_iff},
+  \texttt{adaptive\_flat\_price},
+  \texttt{adaptive\_zero\_on\_every\_graph\_iff}\\
+Corollary~\ref{cor:quorums} &
+  \texttt{adaptive\_quorum\_price},
+  \texttt{adaptive\_inclusive\_quorums},
+  \texttt{exists\_sustains\_quorum\_iff},
+  \texttt{exists\_sustains\_own\_quorum\_iff},
+  \texttt{exists\_sustains\_own\_unanimity\_iff}\\
+Proposition~\ref{prop:mixed} &
+  \texttt{MixedBenefit.interior\_rate},
+  \texttt{MixedBenefit.half\_rate\_graph\_price},
+  \texttt{MixedBenefit.single\_successor\_ceiling},
+  \texttt{MixedBenefit.split\_forced},
+  \texttt{MixedBenefit.split\_beats\_cycles}\\
+Polynomial realization &
+  \texttt{thinned\_binomial\_moment},
+  \texttt{exists\_monotone\_polynomial\_loss}\\
+Theorem~\ref{th:set-prices} &
+  \texttt{asymmetric\_set\_prices},
+  \texttt{set\_copy\_iff},
+  \texttt{positive\_set\_column\_iff},
+  \texttt{Routing.first\_hit\_pos\_iff\_reachable},
+  \texttt{positive\_set\_price\_iff}\\
+Proposition~\ref{prop:patient} &
+  \texttt{patient\_price\_iff}, \texttt{patient\_price\_lower}\\\\
+Small-budget and horizon bounds &
+  \texttt{Routing.exists\_loopless\_same\_hits},
+  \texttt{Routing.hit\_by\_error},
+  \texttt{truncated\_graph\_price\_error},
+  \texttt{small\_budget\_flow\_bounds},
+  \texttt{graph\_price\_small\_budget\_limit},
+  \texttt{unit\_inflow\_eq\_cut}\\
+Proposition~\ref{prop:tri-max} &
+  \texttt{TriangleExtremum.pair\_sink\_price\_iff},
+  \texttt{TriangleExtremum.pair\_sink\_graph\_price},
+  \texttt{TriangleExtremum.path\_graph\_price},
+  \texttt{TriangleExtremum.nonham\_graph\_max}\\
+Table~\ref{tab:gaps} &
+  \texttt{FourCensus.has\_cycle\_iff},
+  \texttt{FourCensus.labelled\_census},
+  \texttt{FourCensus.price\_intervals},
+  \texttt{FourCensus.all\_nonham\_price\_le},
+  \texttt{FourCensus.network\_encode},
+  \texttt{FourCensus.adaptive\_cost\_le\_of\_loopless},
+  \texttt{FourCensus.adaptive\_cost\_le}\\
+Proposition~\ref{prop:weakcaller} &
+  \texttt{Routing.WeakCaller.unequal\_budget\_prices},
+  \texttt{Routing.WeakCaller.split\_budget},
+  \texttt{Routing.WeakCaller.split\_exposure},
+  \texttt{Routing.WeakCaller.single\_successor\_bound},
+  \texttt{Routing.WeakCaller.single\_successor\_attains}\\
+Appendices~\ref{app:asym} and~\ref{app:branching} &
+  \texttt{AsymmetricTriangle.asymmetric\_prices},
+  \texttt{BranchingTriangle.Draw.branching\_detection}\\
+\end{longtable}
+\endgroup
+
+\begin{thebibliography}{99}
+\raggedright
+\bibitem{tennenholtz} M. Tennenholtz. Program equilibrium.
+\emph{Games and Economic Behavior} 49(2) (2004), 363--373.
+\href{https://doi.org/10.1016/j.geb.2004.02.002}{doi:10.1016/j.geb.2004.02.002}.
+\bibitem{oesterheld} C. Oesterheld. Robust program equilibrium.
+\emph{Theory and Decision} 86(1) (2019), 143--159.
+\href{https://doi.org/10.1007/s11238-018-9679-3}{doi:10.1007/s11238-018-9679-3}.
+\bibitem{cooper} E. Cooper, C. Oesterheld and V. Conitzer. Characterising simulation-based
+program equilibria. \emph{Proceedings of the AAAI Conference on Artificial Intelligence}
+39(13) (2025), 13735--13744.
+\href{https://doi.org/10.1609/aaai.v39i13.33501}{doi:10.1609/aaai.v39i13.33501}. Extended version,
+\href{https://arxiv.org/abs/2412.14570v2}{arXiv:2412.14570v2}.
+\bibitem{levinperes} D. A. Levin and Y. Peres, with contributions by E. L. Wilmer.
+\emph{Markov Chains and Mixing Times}, second edition. American Mathematical Society,
+2017. \href{https://doi.org/10.1090/mbk/107}{doi:10.1090/mbk/107}.
+\bibitem{howard} J. V. Howard. Cooperation in the prisoner's dilemma.
+\emph{Theory and Decision} 24(3) (1988), 203--213.
+\href{https://doi.org/10.1007/BF00148954}{doi:10.1007/BF00148954}.
+\bibitem{programreason} W. van der Hoek, C. Witteveen and M. Wooldridge.
+Program equilibrium---a program reasoning approach.
+\emph{International Journal of Game Theory} 42(3) (2013), 639--671.
+\href{https://doi.org/10.1007/s00182-011-0314-6}{doi:10.1007/s00182-011-0314-6}.
+\bibitem{disclosure} A. DiGiovanni and J. Clifton. Commitment games with conditional
+information disclosure. \emph{Proceedings of the AAAI Conference on Artificial Intelligence}
+37(5) (2023), 5616--5623.
+\href{https://doi.org/10.1609/aaai.v37i5.25697}{doi:10.1609/aaai.v37i5.25697}.
+\bibitem{simulate} V. Kovařík, C. Oesterheld and V. Conitzer. Game theory with simulation
+of other players. \emph{Proceedings of IJCAI} (2023), 2800--2807.
+\href{https://doi.org/10.24963/ijcai.2023/312}{doi:10.24963/ijcai.2023/312}.
+\bibitem{joint} V. Kovařík, C. Oesterheld and V. Conitzer. Recursive joint simulation in games. 2024, revised 2026.
+\href{https://arxiv.org/abs/2402.08128v3}{arXiv:2402.08128v3}.
+\bibitem{commit} A. T. Kalai, E. Kalai, E. Lehrer and D. Samet. A commitment folk theorem.
+\emph{Games and Economic Behavior} 69(1) (2010), 127--137.
+\href{https://doi.org/10.1016/j.geb.2009.09.008}{doi:10.1016/j.geb.2009.09.008}.
+\bibitem{block} J. I. Block and D. K. Levine. A folk theorem with codes of conduct
+and communication. \emph{Economic Theory Bulletin} 5 (2017), 9--19.
+\href{https://doi.org/10.1007/s40505-016-0107-y}{doi:10.1007/s40505-016-0107-y}.
+\bibitem{fortnow} L. Fortnow. Program equilibria and discounted computation time.
+\emph{TARK} (2009), 128--133. \href{https://doi.org/10.1145/1562814.1562833}{doi:10.1145/1562814.1562833}.
+\bibitem{costly} J. Y. Halpern and R. Pass. Algorithmic rationality: game theory with
+costly computation. \emph{Journal of Economic Theory} 156 (2015), 246--268.
+\href{https://doi.org/10.1016/j.jet.2014.04.007}{doi:10.1016/j.jet.2014.04.007}.
+\bibitem{bramoulle} Y. Bramoullé and R. Kranton. Public goods in networks.
+\emph{Journal of Economic Theory} 135(1) (2007), 478--494.
+\href{https://doi.org/10.1016/j.jet.2006.06.006}{doi:10.1016/j.jet.2006.06.006}.
+\bibitem{elliott} M. Elliott and B. Golub. A network approach to public goods.
+\emph{Journal of Political Economy} 127(2) (2019), 730--776.
+\href{https://doi.org/10.1086/701032}{doi:10.1086/701032}.
+\bibitem{kandori} M. Kandori. Social norms and community enforcement.
+\emph{Review of Economic Studies} 59(1) (1992), 63--80.
+\href{https://doi.org/10.2307/2297925}{doi:10.2307/2297925}.
+\bibitem{wolitzky} A. Wolitzky. Cooperation with network monitoring.
+\emph{Review of Economic Studies} 80(1) (2013), 395--427.
+\href{https://doi.org/10.1093/restud/rds016}{doi:10.1093/restud/rds016}.
+\bibitem{filarkrass} J. A. Filar and D. Krass. Hamiltonian cycles and Markov chains.
+\emph{Mathematics of Operations Research} 19(1) (1994), 223--237.
+\href{https://doi.org/10.1287/moor.19.1.223}{doi:10.1287/moor.19.1.223}.
+\bibitem{hamiltonianbook} V. S. Borkar, V. Ejov, J. A. Filar and G. T. Nguyen.
+\emph{Hamiltonian Cycle Problem and Markov Chains}. Springer, 2012.
+\href{https://doi.org/10.1007/978-1-4614-3232-6}{doi:10.1007/978-1-4614-3232-6}.
+\bibitem{feinberg} E. A. Feinberg. Constrained discounted Markov decision processes and
+Hamiltonian cycles. \emph{Mathematics of Operations Research} 25(1) (2000), 130--140.
+\href{https://doi.org/10.1287/moor.25.1.130.15210}{doi:10.1287/moor.25.1.130.15210}.
+\bibitem{occup} A. Eshragh, J. A. Filar, T. Kalinowski and S. Mohammadian.
+Hamiltonian cycles and subsets of discounted occupational measures.
+\emph{Mathematics of Operations Research} 45(2) (2020), 713--731.
+\href{https://doi.org/10.1287/moor.2019.1009}{doi:10.1287/moor.2019.1009}.
+\bibitem{litvak} N. Litvak and V. Ejov. Markov chains and optimality of the Hamiltonian
+cycle. \emph{Mathematics of Operations Research} 34(1) (2009), 71--82.
+\href{https://doi.org/10.1287/moor.1080.0351}{doi:10.1287/moor.1080.0351}.
+\bibitem{borkar} V. S. Borkar, V. Ejov and J. A. Filar. On the Hamiltonicity gap and
+doubly stochastic matrices. \emph{Random Structures \& Algorithms} 34(4) (2009), 502--519.
+\href{https://doi.org/10.1002/rsa.20237}{doi:10.1002/rsa.20237}.
+\bibitem{modal} M. Bárász, P. Christiano, B. Fallenstein, M. Herreshoff, P. LaVictoire
+and E. Yudkowsky. Robust cooperation in the prisoner's dilemma: program equilibrium via
+provability logic. 2014. \href{https://arxiv.org/abs/1401.5577}{arXiv:1401.5577}.
+\bibitem{bounded} A. Critch. A parametric, resource-bounded generalization of Löb's
+theorem, and a robust cooperation criterion for open-source game theory.
+\emph{Journal of Symbolic Logic} 84(4) (2019), 1368--1381.
+\href{https://doi.org/10.1017/jsl.2017.42}{doi:10.1017/jsl.2017.42}.
+\bibitem{institutions} A. Critch, M. Dennis and S. Russell. Cooperative and uncooperative
+institution designs: surprises and problems in open-source game theory. 2022.
+\href{https://arxiv.org/abs/2208.07006}{arXiv:2208.07006}.
+\bibitem{icml} C. Duclaux, R. Formenti, P. Cobben, B. Schölkopf and Z. Jin.
+Proving your way to cooperation: formalizing proof-based open source game theory in Lean.
+\emph{Third AI for Math Workshop, ICML} (2026).
+\href{https://openreview.net/forum?id=Wc5TAIUC8k}{OpenReview Wc5TAIUC8k}.
+\bibitem{duclaux} C. Duclaux, R. Formenti, P. Cobben, T. J. Zhang, B. Schölkopf and Z. Jin.
+Formalization, transparency, and collusion in open-source game theory. 2026.
+\href{https://arxiv.org/abs/2611.33193}{arXiv:2611.33193}.
+\bibitem{jiao} H. Jiao. Coalition stability and fault resilience in multiplayer open-source game theory:
+exact bounds, rigidity, and Lean 4 formalization. 2026.
+\href{https://github.com/MortisQAQ/quorum-public-goods-osgt/blob/45c553aee3d452502ad854ac1f8c586bb1500f15/en/paper.tex}{Unpublished English manuscript}.
+Repository: \url{https://github.com/MortisQAQ/quorum-public-goods-osgt}.
+\bibitem{glass} M. Glass. The open-strategy dictator game: cooperation under mutual transparency. 2026.
+\href{https://arxiv.org/abs/2608.14913}{arXiv:2608.14913}.
+\bibitem{recursive} K. Etessami and M. Yannakakis. Recursive Markov chains, stochastic
+grammars, and monotone systems of nonlinear equations. \emph{JACM} 56(1) (2009), article 1.
+\href{https://doi.org/10.1145/1462153.1462154}{doi:10.1145/1462153.1462154}.
+\bibitem{miclo} V. Borkar and L. Miclo. On the fastest finite Markov processes.
+\emph{Journal of Mathematical Analysis and Applications} 481(2) (2020), 123488.
+\href{https://doi.org/10.1016/j.jmaa.2019.123488}{doi:10.1016/j.jmaa.2019.123488}.
+\href{https://arxiv.org/abs/1608.07958}{arXiv:1608.07958}.
+\bibitem{hoeffding} W. Hoeffding. On the distribution of the number of successes in
+independent trials. \emph{Annals of Mathematical Statistics} 27(3) (1956), 713--721.
+\href{https://doi.org/10.1214/aoms/1177728178}{doi:10.1214/aoms/1177728178}.
+\bibitem{majorization} A. W. Marshall, I. Olkin and B. C. Arnold.
+\emph{Inequalities: Theory of Majorization and Its Applications}. Second edition,
+Springer, 2011. \href{https://doi.org/10.1007/978-0-387-68276-1}{doi:10.1007/978-0-387-68276-1}.
+\bibitem{hirshleifer} J. Hirshleifer. From weakest-link to best-shot: the voluntary provision
+of public goods. \emph{Public Choice} 41(3) (1983), 371--386.
+\href{https://doi.org/10.1007/BF00141070}{doi:10.1007/BF00141070}.
+\bibitem{palfrey} T. R. Palfrey and H. Rosenthal. Participation and the provision
+of discrete public goods: a strategic analysis. \emph{Journal of Public Economics}
+24(2) (1984), 171--193.
+\href{https://doi.org/10.1016/0047-2727(84)90023-9}{doi:10.1016/0047-2727(84)90023-9}.
+\bibitem{owen} G. Owen. Multilinear extensions of games.
+\emph{Management Science} 18(5, part 2) (1972), 64--79.
+\href{https://doi.org/10.1287/mnsc.18.5.64}{doi:10.1287/mnsc.18.5.64}.
+\end{thebibliography}
+\end{document}

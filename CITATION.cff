@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "Please cite this software if you use the Lean formalization."
+title: "program-equilibrium"
+version: '1.0.0'
+type: software
+authors:
+  - family-names: Benenson
+    given-names: Adam
+license: Apache-2.0
+repository-code: "https://github.com/abenenson/program-equilibrium"
+preferred-citation:
+  type: manuscript
+  title: "Program equilibrium on call networks"
+  authors:
+    - family-names: Benenson
+      given-names: Adam
+  year: 2026
+  url: "https://github.com/abenenson/program-equilibrium/blob/v1.0.0/paper/call-networks.pdf"
